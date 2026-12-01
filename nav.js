@@ -1,0 +1,1 @@
+(function(){var h=document.querySelector("header");if(!h)return;var last=window.pageYOffset,tk=false;function u(){var y=window.pageYOffset;if(y<80||y<last-4){h.classList.remove("hide")}else if(y>last+4){h.classList.add("hide")}last=y;tk=false}window.addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(u)}},{passive:true})})();

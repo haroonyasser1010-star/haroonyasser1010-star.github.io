@@ -45,3 +45,4 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}.hero>*,.about>*,.grid>*{min-
 .proj-page{padding:40px 24px 60px}.proj-page h1{font-size:40px;margin:14px 0 10px}.back{color:var(--clay);text-decoration:none;font-weight:600}.lead2{font:400 20px/1.6 Georgia,serif;color:var(--mut);max-width:780px;margin-bottom:30px}.shots{display:grid;gap:18px}.shot{width:100%;background-size:cover;background-position:center;border-radius:14px;box-shadow:0 6px 20px rgba(46,38,32,.08)}.beh{margin-top:30px;font-size:14px}.beh a{color:var(--mut)}
 @media(max-width:560px){.proj-page{padding:24px 18px 40px}.proj-page h1{font-size:30px}.lead2{font-size:17px}.shots{gap:12px}}
 header{transition:transform .28s ease}header.hide{transform:translateY(-100%)}section{scroll-margin-top:64px}
+.fullq{margin:0 0 26px}.beh .btn{margin:0}@media(max-width:560px){.fullq{display:block;text-align:center}.beh .btn{display:block;text-align:center}}

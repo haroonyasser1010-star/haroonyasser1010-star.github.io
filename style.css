@@ -6,7 +6,7 @@ a{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 header{position:sticky;top:0;background:rgba(244,237,227,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--sand);z-index:5}
 nav{display:flex;justify-content:space-between;align-items:center;height:64px}
 nav b{font-family:Georgia,serif;font-size:20px}nav div a{margin-left:22px;text-decoration:none;font-size:15px;color:var(--mut)}nav div a:hover{color:var(--clay)}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;padding:72px 0}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;padding:72px 24px}
 .tag{color:var(--clay);letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:600}
 .hero h1{font-size:56px;margin:12px 0 18px}.hero p{color:var(--mut);max-width:520px}
 .hero img{display:none}
@@ -39,3 +39,6 @@ footer{padding:28px 0;text-align:center;color:var(--mut);font-size:14px}
 .hire .sub{margin-bottom:6px}.hire .btn{margin-top:18px}
 .custom{margin-top:34px;padding:22px 26px;border:1px dashed #6b5f52;border-radius:16px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}.custom p{font:400 20px Georgia,serif;margin:0}.custom .btn{margin:0;background:var(--clay)}
 .dark .note{margin-top:30px}
+html,body{overflow-x:hidden}img,svg{max-width:100%}.hero>*,.about>*,.grid>*{min-width:0}
+@media(max-width:800px){.hero{padding:40px 24px;gap:32px}h2{font-size:30px}section{padding:52px 0}.hero p{max-width:none}}
+@media(max-width:560px){body{font-size:16px}.grid{grid-template-columns:1fr}.hero h1{font-size:34px}.aboutbox .lead{font-size:18px}.btn{padding:12px 22px}.custom{padding:18px}.custom p{font-size:18px}.hire .btn{display:block;text-align:center;margin-right:0;word-break:break-all}.stats{gap:24px}.plug .badge{font-size:16px;padding:8px 16px}.grp{font-size:22px}nav b{font-size:18px}nav div a{margin-left:14px;font-size:14px}}

@@ -46,7 +46,7 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}.hero>*,.about>*,.grid>*{min-
 @media(max-width:560px){.proj-page{padding:24px 18px 40px}.proj-page h1{font-size:30px}.lead2{font-size:17px}.shots{gap:12px}}
 header{transition:transform .28s ease}header.hide{transform:translateY(-100%)}section{scroll-margin-top:64px}
 .fullq{margin:0 0 26px}.beh .btn{margin:0}@media(max-width:560px){.fullq{display:block;text-align:center}.beh .btn{display:block;text-align:center}}
-#plugs.collapsed .plug:nth-child(n+3){display:none}.morewrap{text-align:center;margin-top:26px}.morebtn{font:inherit;font-weight:600;background:none;border:2px solid var(--sand);color:var(--cream);padding:12px 28px;border-radius:999px;cursor:pointer}.morebtn:hover{background:var(--sand);color:var(--brown)}
+#plugs.collapsed .plug:nth-child(n+4){display:none}.morewrap{text-align:center;margin-top:26px}.morebtn{font:inherit;font-weight:600;background:none;border:2px solid var(--sand);color:var(--cream);padding:12px 28px;border-radius:999px;cursor:pointer}.morebtn:hover{background:var(--sand);color:var(--brown)}
 .proj-page .btn.fullq{background:#8f3f23;color:#fff;font-size:17px;padding:14px 26px}
 .proj-page .beh{margin-top:30px}.proj-page .btn.fullq{margin:0}
 .proj small{display:block;margin-top:3px;font-weight:400;font-size:12px;color:var(--mut);line-height:1.3}

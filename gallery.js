@@ -10,7 +10,7 @@ function clipsOf(sl){var c=sl.getAttribute('data-clips');return c?c.split(','):[
 function claim(cs,o){for(var k=0;k<cs.length;k++){if(inUse[cs[k]])return false}for(k=0;k<cs.length;k++)inUse[cs[k]]=o;return true}
 function release(cs){for(var k=0;k<cs.length;k++)delete inUse[cs[k]]}
 
-function fit(){var r=parseFloat(s[i].getAttribute('data-r'));if(r>0)st.style.height=(st.clientWidth/r)+'px'}
+function fit(){var sl=s[i];var r=parseFloat(sl.getAttribute('data-r'));if(!(r>0)){r=0;var cs=sl.querySelectorAll('[data-w]');for(var k=0;k<cs.length;k++)r+=parseFloat(cs[k].getAttribute('data-w'))||0}if(r>0)st.style.height=(st.clientWidth/r)+'px'}
 Array.prototype.forEach.call(g.querySelectorAll('[data-w]'),function(el){el.style.flexGrow=el.getAttribute('data-w')});
 function vids(sl,fn){var v=sl.querySelectorAll('video');for(var k=0;k<v.length;k++)fn(v[k])}
 function warm(sl){

@@ -26,7 +26,7 @@ function ready(sl){
  jobs.push(new Promise(function(res){setTimeout(res,2500)}));
  return Promise.all(jobs);
 }
-function play(sl){vids(sl,function(v){var p=v.play();if(p&&p.catch)p.catch(function(){})})}
+function play(sl){vids(sl,function(v){v.loop=false;if(v.ended)v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})})}
 function stop(sl){vids(sl,function(v){v.pause()})}
 function pre(n){var nx=s[(n+s.length)%s.length];if(nx!==s[i]&&!nx.classList.contains('pre')){nx.classList.add('pre');warm(nx)}}
 function show(n){
@@ -51,13 +51,16 @@ function tick(){
  clearTimeout(t);
  var vs=s[i].querySelectorAll('video');
  if(!vs.length){t=setTimeout(function(){show(i+1);tick()},5500);return}
- var d=0,pending=false;
+ var d=0,pending=false,longest=null;
  for(var k=0;k<vs.length;k++){var v=vs[k];
-  if(v.duration&&isFinite(v.duration)&&v.duration>0){d=Math.max(d,v.duration*1000)}
+  v.loop=false;
+  if(v.duration&&isFinite(v.duration)&&v.duration>0){var ms=v.duration*1000;if(ms>=d){d=ms;longest=v}}
   else{pending=true;v.addEventListener('loadedmetadata',tick,{once:true})}
  }
  if(pending&&d===0){t=setTimeout(function(){show(i+1);tick()},8000);return}
- var hold=Math.min(Math.max(d+500,5500),25000);
+ /* advance exactly when the longest clip ends (loop off: no restart) */
+ if(longest&&d<=24500){(function(v,idx){v.addEventListener('ended',function(){if(i!==idx)return;clearTimeout(t);show(i+1);tick()},{once:true})})(longest,i)}
+ var hold=Math.min(Math.max(d+400,5500),25000);
  t=setTimeout(function(){show(i+1);tick()},hold);
 }
 g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;show(i+(b.getAttribute('data-g')==='next'?1:-1));tick()});

@@ -29,7 +29,7 @@ h2{font-size:38px;margin-bottom:10px}.sub{color:var(--mut);margin-bottom:36px;ma
 .note{margin-top:30px;color:#c9bba8;font-size:14px;max-width:720px}
 .soc{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}.soc a{padding:12px 22px;border:2px solid var(--clay);border-radius:999px;text-decoration:none;font-weight:600;color:var(--clay)}.soc a:hover{background:var(--clay);color:#fff}
 footer{padding:28px 0;text-align:center;color:var(--mut);font-size:14px}
-@media(max-width:800px){.hero,.about{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:40px}nav div a:nth-child(n+4){display:none}}
+@media(max-width:800px){.hero,.about{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:40px}nav{flex-wrap:wrap;height:auto;padding:10px 0;row-gap:2px}nav div{width:100%;display:flex;justify-content:space-between;gap:10px}nav div a{margin:0;font-size:14px;padding:2px 0}section[id]{scroll-margin-top:104px}}
 .plug .guide{margin-top:12px;text-align:center;color:var(--sand);font-size:14px}
 .plug{position:relative;overflow:hidden}
 .plug.soon>img,.plug.soon>h3,.plug.soon>p{filter:blur(7px);opacity:.55;user-select:none;pointer-events:none}
@@ -136,6 +136,7 @@ html[dir=rtl] .tag{letter-spacing:.03em}
 html[dir=rtl] .aboutbox .plugnote{border-left:0;border-right:4px solid var(--clay);padding-left:0;padding-right:18px}
 html[dir=rtl] nav div a{margin-left:0;margin-right:22px}
 @media(max-width:560px){html[dir=rtl] nav div a{margin-left:0;margin-right:14px}}
+@media(max-width:800px){html[dir=rtl] nav div a{margin:0}}
 
 html[dir=rtl] .gcred{text-align:right}
 

@@ -73,7 +73,7 @@ function rotator(sel,start){
  var L=sec.querySelectorAll('.bgv');if(L.length<2)return;
  var cur=0,idx=start,holding=null;
  function pick(){for(var k=0;k<pool.length;k++){idx=(idx+1)%pool.length;if(!inUse[pool[idx]])return pool[idx]}return null}
- function activate(v,c){if(v.getAttribute('data-c')!==c){v.setAttribute('data-c',c);v.src='media/'+c+'.mp4';v.poster='media/'+c+'.jpg'}var p=v.play();if(p&&p.catch)p.catch(function(){})}
+ function activate(v,c){if(v.getAttribute('data-c')!==c){v.setAttribute('data-c',c);v.src='media/'+c+'.mp4';v.poster='media/'+c+'.jpg'}v.loop=false;v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}
  function rotate(){
   var c=pick();
   if(c===null){setTimeout(rotate,1500);return}
@@ -83,9 +83,11 @@ function rotator(sel,start){
   activate(nl,c);
   nl.classList.add('on');ol.classList.remove('on');
   if(old){(function(o,v){setTimeout(function(){delete inUse[o];v.pause()},1300)})(old,ol)}
-  var d=12000;
-  if(nl.duration&&isFinite(nl.duration)&&nl.duration>0)d=Math.min(nl.duration*1000+500,25000);
-  setTimeout(rotate,d);
+  /* switch only when the clip actually ends; timer is just a stuck-safety */
+  nl.addEventListener('ended',function(){if(holding===c)rotate()},{once:true});
+  var d=30000;
+  if(nl.duration&&isFinite(nl.duration)&&nl.duration>0)d=nl.duration*1000+1500;
+  setTimeout(function(){if(holding===c)rotate()},d);
  }
  rotate();
 }

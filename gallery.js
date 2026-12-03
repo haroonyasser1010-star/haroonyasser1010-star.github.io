@@ -103,7 +103,7 @@ rotator('#hire',pool,1);
 (function(){
  var sec=document.getElementById('contact');if(!sec)return;
  var L=sec.querySelectorAll('.cbgi');if(L.length<2)return;
- var photos=['w4','w5','w7','w9','w13','w16','w19','w20'];
+ var photos=['w4','w5','w7','w13','w16','w19','w22','w28'];
  photos.forEach(function(p){var im=new Image();im.src='gallery/'+p+'.jpg'});
  var cur=0,idx=-1;
  function rot(){idx=(idx+1)%photos.length;var nl=L[1-cur],ol=L[cur];cur=1-cur;

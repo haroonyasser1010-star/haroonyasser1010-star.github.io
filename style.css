@@ -75,3 +75,5 @@ header{transition:transform .28s ease}header.hide{transform:translateY(-100%)}se
 @media(prefers-reduced-motion:reduce){.gstage{transition:none}}
 @media(max-width:800px){.ga{width:32px;height:32px;font-size:22px}.ga.prev{left:8px}.ga.next{right:8px}}
 .gcred{text-align:center;font-size:14px;letter-spacing:.08em;color:#c9bba8;padding:10px 24px;line-height:1.2}.gcred a{color:var(--cream);text-decoration:underline;text-underline-offset:3px}.gcred a:hover{color:var(--sand)}
+header{background:var(--cream);backdrop-filter:none;z-index:20}section[id]{scroll-margin-top:64px}
+.gstage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(to top,var(--brown) 0%,rgba(46,38,32,.7) 35%,rgba(46,38,32,0) 100%);pointer-events:none;z-index:2}

@@ -53,7 +53,7 @@ function tick(){
  clearTimeout(t);
  var idx=i;
  var vs=s[idx].querySelectorAll('video');
- if(!vs.length){t=setTimeout(function(){if(i!==idx)return;show(idx+1)},5500);return}
+ if(!vs.length){t=setTimeout(function(){if(i!==idx)return;show(idx+1)},4000);return}
  var d=0,pending=false,longest=null;
  for(var k=0;k<vs.length;k++){var v=vs[k];
   v.loop=false;

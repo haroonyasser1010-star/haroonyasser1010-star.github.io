@@ -62,8 +62,8 @@ function tick(){
  }
  if(pending&&d===0){t=setTimeout(function(){if(i!==idx)return;show(idx+1)},8000);return}
  /* advance exactly when the longest clip ends (loop off: no restart) */
- if(longest&&d<=24500){(function(v){v.addEventListener('ended',function(){if(i!==idx)return;show(idx+1)},{once:true})})(longest)}
- var hold=Math.min(Math.max(d+400,5500),25000);
+ if(longest&&d<=35000){(function(v){v.addEventListener('ended',function(){if(i!==idx)return;show(idx+1)},{once:true})})(longest)}
+ var hold=Math.min(Math.max(d+400,5500),36000);
  t=setTimeout(function(){if(i!==idx)return;show(idx+1)},hold);
 }
 g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;show(i+(b.getAttribute('data-g')==='next'?1:-1))});

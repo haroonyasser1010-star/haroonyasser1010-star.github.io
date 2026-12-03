@@ -45,26 +45,27 @@ function show(n){
   fit();play(s[nx]);
   setTimeout(function(){s[o].classList.remove('prev');stop(s[o]);release(clipsOf(s[o]));busy=false},950);
   pre(i+1);
+  tick();
  });
 }
 function tick(){
  clearTimeout(t);
  var idx=i;
  var vs=s[idx].querySelectorAll('video');
- if(!vs.length){t=setTimeout(function(){if(i!==idx)return;show(idx+1);tick()},5500);return}
+ if(!vs.length){t=setTimeout(function(){if(i!==idx)return;show(idx+1)},5500);return}
  var d=0,pending=false,longest=null;
  for(var k=0;k<vs.length;k++){var v=vs[k];
   v.loop=false;
   if(v.duration&&isFinite(v.duration)&&v.duration>0){var ms=v.duration*1000;if(ms>=d){d=ms;longest=v}}
   else{pending=true;v.addEventListener('loadedmetadata',tick,{once:true})}
  }
- if(pending&&d===0){t=setTimeout(function(){if(i!==idx)return;show(idx+1);tick()},8000);return}
+ if(pending&&d===0){t=setTimeout(function(){if(i!==idx)return;show(idx+1)},8000);return}
  /* advance exactly when the longest clip ends (loop off: no restart) */
- if(longest&&d<=24500){(function(v){v.addEventListener('ended',function(){if(i!==idx)return;clearTimeout(t);show(idx+1);tick()},{once:true})})(longest)}
+ if(longest&&d<=24500){(function(v){v.addEventListener('ended',function(){if(i!==idx)return;show(idx+1)},{once:true})})(longest)}
  var hold=Math.min(Math.max(d+400,5500),25000);
- t=setTimeout(function(){if(i!==idx)return;show(idx+1);tick()},hold);
+ t=setTimeout(function(){if(i!==idx)return;show(idx+1)},hold);
 }
-g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;show(i+(b.getAttribute('data-g')==='next'?1:-1));tick()});
+g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;show(i+(b.getAttribute('data-g')==='next'?1:-1))});
 window.addEventListener('resize',fit);
 claim(clipsOf(s[0]),'gal');s[0].classList.add('on');fit();play(s[0]);pre(1);tick();
 

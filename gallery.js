@@ -2,7 +2,7 @@
 var g=document.getElementById('gal');if(!g)return;
 var st=g.querySelector('.gstage');
 var s=Array.prototype.slice.call(g.querySelectorAll('.gs'));
-var i=0,t=null,busy=false;
+var i=0,t=null,busy=false,pending=null;
 /* shared clip scheduler: a clip plays in at most one place at a time */
 var pool=['w1','w2','w3','w4','w5','w6'];
 var inUse={};
@@ -30,7 +30,8 @@ function play(sl){vids(sl,function(v){v.loop=false;if(v.ended)v.currentTime=0;va
 function stop(sl){vids(sl,function(v){v.pause()})}
 function pre(n){var nx=s[(n+s.length)%s.length];if(nx!==s[i]&&!nx.classList.contains('pre')){nx.classList.add('pre');warm(nx)}}
 function show(n){
- if(busy)return;busy=true;
+ if(busy){pending=n;return}
+ busy=true;
  var nx=(n+s.length)%s.length;
  var o=i;
  if(nx===o){busy=false;return}
@@ -43,7 +44,7 @@ function show(n){
   s[o].classList.remove('on');s[o].classList.add('prev');
   s[nx].classList.add('on');
   fit();play(s[nx]);
-  setTimeout(function(){s[o].classList.remove('prev');stop(s[o]);release(clipsOf(s[o]));busy=false},950);
+  setTimeout(function(){s[o].classList.remove('prev');stop(s[o]);release(clipsOf(s[o]));busy=false;if(pending!==null){var p=pending;pending=null;show(p)}},950);
   pre(i+1);
   tick();
  });
@@ -70,11 +71,11 @@ window.addEventListener('resize',fit);
 claim(clipsOf(s[0]),'gal');s[0].classList.add('on');fit();play(s[0]);pre(1);tick();
 
 /* rotating section backgrounds from the same pool */
-function rotator(sel,start){
+function rotator(sel,clips,start){
  var sec=document.querySelector(sel);if(!sec)return;
  var L=sec.querySelectorAll('.bgv');if(L.length<2)return;
  var cur=0,idx=start,holding=null;
- function pick(){for(var k=0;k<pool.length;k++){idx=(idx+1)%pool.length;if(!inUse[pool[idx]])return pool[idx]}return null}
+ function pick(){for(var k=0;k<clips.length;k++){idx=(idx+1)%clips.length;if(!inUse[clips[idx]])return clips[idx]}return null}
  function activate(v,c){if(v.getAttribute('data-c')!==c){v.setAttribute('data-c',c);v.src='media/'+c+'.mp4';v.poster='media/'+c+'.jpg'}v.loop=false;v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}
  function rotate(){
   var c=pick();
@@ -93,6 +94,7 @@ function rotator(sel,start){
  }
  rotate();
 }
-rotator('.herobg',-1);
-rotator('#hire',1);
+/* hero leads with the builder/building-work clips (w4 raised beds, w5 brick vaults); w1 stays gallery+hire only */
+rotator('.herobg',['w4','w5','w2','w3','w6'],-1);
+rotator('#hire',pool,1);
 })();

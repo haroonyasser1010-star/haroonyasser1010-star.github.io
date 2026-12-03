@@ -5,7 +5,8 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15}
 a{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 header{position:sticky;top:0;background:rgba(244,237,227,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--sand);z-index:5}
 nav{display:flex;justify-content:space-between;align-items:center;height:64px}
-nav b{font-family:Georgia,serif;font-size:20px}nav div a{margin-left:22px;text-decoration:none;font-size:15px;color:var(--mut)}nav div a:hover{color:var(--clay)}
+nav b{font-family:Georgia,serif;font-size:20px;display:flex;align-items:center;gap:10px}
+.av{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:center 22%;flex:none;display:inline-block}nav div a{margin-left:22px;text-decoration:none;font-size:15px;color:var(--mut)}nav div a:hover{color:var(--clay)}
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;padding:72px 24px}
 .tag{color:var(--clay);letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:600}
 .hero h1{font-size:56px;margin:12px 0 18px}.hero p{color:var(--mut);max-width:520px}

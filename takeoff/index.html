@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصر | قريباً</title>
+<meta name="description" content="حصر - أداة حصر الطوب والأسمنت من اللوحات المعمارية. قريباً.">
+<meta name="theme-color" content="#f6efe6" id="theme-color">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* ============================================================
+   THE SWITCH
+   The tool is not open yet. Visitors to /takeoff/ see this page.
+   To open the tool for everyone, change the line below to:
+       var HASR_LIVE = true;
+   Nothing else needs to change. The tool itself is app.html.
+   ============================================================ */
+var HASR_LIVE = false;
+var HASR_TOOL = "app.html";
+
+(function () {
+  var lang = "ar", theme = "light";
+  try { if (localStorage.getItem("lang") === "en") lang = "en"; } catch (e) {}
+  try { if (localStorage.getItem("theme") === "dark") theme = "dark"; } catch (e) {}
+  var de = document.documentElement;
+  de.lang = lang;
+  de.dir = lang === "en" ? "ltr" : "rtl";
+  de.setAttribute("data-theme", theme);
+  document.title = lang === "en" ? "Hasr | Coming soon" : "حصر | قريباً";
+  window.HASR_LANG = lang;
+  if (HASR_LIVE) location.replace(HASR_TOOL);
+})();
+</script>
+<style>
+:root{--bg:#f6efe6;--surface:#ead9c3;--fg:#2b211b;--muted:#6b5a48;--accent:#c4622d;--hair:#d5c2a2;color-scheme:light}
+html[data-theme="dark"]{--bg:#1c1814;--surface:#2a231d;--fg:#f1e8dc;--muted:#c4b095;--accent:#d98458;--hair:#453a2e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.wrap{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:40px 24px}
+.card{width:min(560px,100%);text-align:center}
+.mark{width:104px;height:auto;display:block;margin:0 auto 30px;color:var(--accent)}
+.brand{font-size:clamp(2.2rem,7vw,3.3rem);font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0 0 14px}
+html[lang="ar"] .brand{font-size:clamp(2.3rem,7vw,3.6rem);letter-spacing:normal;line-height:1.25}
+.kicker{font-size:.8rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin:0 0 28px}
+html[lang="ar"] .kicker{font-size:1.1rem;letter-spacing:0;text-transform:none;font-weight:600}
+.rule{width:44px;height:1px;background:var(--hair);margin:0 auto 28px}
+.sub{font-size:1.02rem;line-height:1.8;color:var(--muted);margin:0 auto;max-width:40ch}
+.back{display:inline-block;margin-top:46px;font-size:.88rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--hair);padding-bottom:2px;transition:color .15s,border-color .15s}
+.back:hover,.back:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+@media (prefers-reduced-motion:no-preference){.card{animation:rise .55s ease both}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:420px){.mark{width:84px;margin-bottom:24px}.sub{font-size:.98rem}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="card">
+    <svg class="mark" viewBox="0 0 60 42" aria-hidden="true"><g fill="currentColor"><rect x="0" y="0" width="28" height="12" rx="2"/><rect x="32" y="0" width="28" height="12" rx="2"/><rect x="0" y="15" width="13" height="12" rx="2"/><rect x="17" y="15" width="26" height="12" rx="2"/><rect x="47" y="15" width="13" height="12" rx="2"/><rect x="0" y="30" width="28" height="12" rx="2"/><rect x="32" y="30" width="28" height="12" rx="2"/></g></svg>
+    <h1 class="brand" id="cs-brand">حصر</h1>
+    <p class="kicker" id="cs-kicker">قريباً</p>
+    <div class="rule"></div>
+    <p class="sub" id="cs-sub">أداة حصر الطوب والأسمنت من اللوحات المعمارية. بنجهزها للنشر، وهنعلن عنها قريباً.</p>
+    <a class="back" id="cs-back" href="../">العودة للموقع</a>
+  </div>
+</main>
+<script>
+(function () {
+  var AR = window.HASR_LANG !== "en";
+  var L = AR ? {
+    brand: "حصر", kicker: "قريباً",
+    sub: "أداة حصر الطوب والأسمنت من اللوحات المعمارية. بنجهزها للنشر، وهنعلن عنها قريباً.",
+    back: "العودة للموقع"
+  } : {
+    brand: "Hasr", kicker: "Coming soon",
+    sub: "Brick and cement takeoff from architectural plans. We are getting it ready and will announce it soon.",
+    back: "Back to the site"
+  };
+  document.getElementById("cs-brand").textContent = L.brand;
+  document.getElementById("cs-kicker").textContent = L.kicker;
+  document.getElementById("cs-sub").textContent = L.sub;
+  document.getElementById("cs-back").textContent = L.back;
+  var tc = document.getElementById("theme-color");
+  if (tc) tc.setAttribute("content", document.documentElement.getAttribute("data-theme") === "dark" ? "#1c1814" : "#f6efe6");
+})();
+</script>
+</body>
+</html>

@@ -94,3 +94,11 @@ header{background:var(--cream);backdrop-filter:none;z-index:20}section[id]{scrol
 .gs.pre{opacity:.01;visibility:visible;transition:none;z-index:0}
 .trio.prev .gi,.trio.prev .gv{opacity:1;transform:none;transition:none}
 .trio.pre .gi,.trio.pre .gv{opacity:1;transform:none;transition:none}
+/* rotating bg layers: crossfade between pool clips */
+.mbg .bgv{opacity:0;transition:opacity 1.2s ease}
+.mbg .bgv.on{opacity:1}
+/* fades must sit above slides: bottom brown fade + light tint over all gallery media */
+.gstage::before,.gstage::after{z-index:3}
+.ga{z-index:4}
+/* hero media dissolves into the About section's sand tone */
+.herobg .bgf{background:linear-gradient(to top,var(--sand) 0%,rgba(230,216,195,.75) 40%,rgba(230,216,195,0) 100%)}

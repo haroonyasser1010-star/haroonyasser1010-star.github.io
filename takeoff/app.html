@@ -50912,7 +50912,7 @@ async function openTileStudio() {
   const body = el("div", { cls: "mud-body tile-body", dir: HASR_AR ? "rtl" : "ltr" });
   tileRender(body);
   setTimeout(tileRecalc, 0);
-  openDialog({ title: HASR_AR ? "حصر البلاط والأرضيات" : "Hasr | Tile and Flooring Takeoff", icon: "grid", wide: true, cls: "mud-dialog", body,
+  openDialog({ title: HASR_AR ? "حصر" : "Hasr", icon: "grid", wide: true, cls: "mud-dialog", body,
     actions: [{ label: "إغلاق | Close" }, { label: "تصدير إكسل | Export Excel", primary: true, id: "tile-export", onClick: tileExport }] });
 }
 (function tileInstall() {

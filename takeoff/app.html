@@ -41131,10 +41131,204 @@ const AR_DICT = {
   "Select a markup to see its quantity and edit its properties, or pick a tool. New markups use the tool's properties and the active layer.":
     "اختار توضيح عشان تشوف كميته وتعدّل خصائصه، أو اختار أداة. التوضيحات الجديدة بتاخد خصائص الأداة والطبقة المفتوحة."
 };
+
+// Hasr: the rest of the interface in Arabic. The viewer below was written in English; these
+// entries let Arabic mode show it in Arabic without touching the drawing code.
+Object.assign(AR_DICT, {
+  "Floors and site": "الأرضيات والموقع",
+  "Floors": "الأرضيات",
+  "Roof": "السقف",
+  "Site": "الموقع",
+  "Electrical": "الكهرباء",
+  "Doors and windows": "الأبواب والشبابيك",
+  "Vaults and domes": "القبوات والقباب",
+  "Notes and markups": "الملاحظات والتوضيحات",
+  "Revision changes": "تغييرات المراجعة",
+  "Counts": "العدّ",
+  "Standard": "قياسي",
+  "Revision": "المراجعة",
+  "Interior wall": "حائط داخلي",
+  "Exterior wall": "حائط خارجي",
+  "Interior partition": "قاطع داخلي",
+  "Resilient flooring": "أرضية فينيل",
+  "Asphalt shingle roof": "سقف قرميد أسفلتي",
+  "Interior door": "باب داخلي",
+  "Duplex receptacle": "مخرج مزدوج",
+  "Slab on grade with mesh and vapor barrier": "بلاطة أرضية بشبكة وعازل بخار",
+  "Concrete sidewalk": "رصيف خرساني",
+  "Interior wall, 9 ft": "حائط داخلي، 9 قدم",
+  "Exterior wall, 9 ft": "حائط خارجي، 9 قدم",
+  "Slab on grade, 4 in": "بلاطة أرضية، 4 بوصة",
+  "Sidewalk, 4 in": "رصيف، 4 بوصة",
+  "Roof, 6 in 12": "سقف، ميل 6 إلى 12",
+  "Find a preset": "ابحث عن إعداد",
+  "Save tool": "حفظ الأداة",
+  "No preset matches.": "مفيش إعداد مطابق.",
+  "No presets yet. Set up a tool and save it.": "مفيش إعدادات لسه. ظبط أداة واحفظها.",
+  "Picking a preset arms its tool with the saved subject, layer, style and assembly. Kept on this device for every plan set.": "اختيار الإعداد بيسلّح أداته بالموضوع والطبقة والستايل والتجميعة المحفوظة. محفوظ على الجهاز ده لكل مجموعات اللوحات.",
+  "Click a layer's row to make it active. A layer's default assembly goes on new measurements drawn on it, unless a preset names one.": "اضغط على صف الطبقة عشان تخليها النشطة. التجميعة الافتراضية للطبقة بتتحط على القياسات الجديدة اللي بترسمها عليها، إلا لو الإعداد حدد غيرها.",
+  "Active layer gets new markups": "الطبقة النشطة بتاخد التوضيحات الجديدة",
+  "Tool properties": "خصائص الأداة",
+  "New layer": "طبقة جديدة",
+  "Author name": "اسم الكاتب",
+  "Line width": "عرض الخط",
+  "Grid spacing (ft)": "تباعد الشبكة (قدم)",
+  "Assemblies add up every linked measurement first, apply waste, then round up to whole purchase units, so rounding happens once per job, not per wall.": "التجميعات بتجمع كل قياس مرتبط الأول، بعدين تضيف الهالك، بعدين ترفع لأقرب وحدة شراء كاملة، فالتربيع بيحصل مرة واحدة للمشروع مش لكل حائط.",
+  "Length is the straight-line distance; polylength adds the segments. Area uses the shoelace formula on the outline minus each cutout. An outline that crosses itself is flagged, because the formula is then not the enclosed area.": "الطول هو المسافة على الخط المستقيم، والطول المتعدد بيجمع الأجزاء. المساحة بتتحسب بقانون الحذاء على الحدود الخارجية ناقص كل فراغ. الحدود اللي بتتقاطع مع نفسها بتتعلم، لأن القانون ساعتها مش بيطلع المساحة المحصورة.",
+  "Area by click traces the room on a raster of the sheet (1 to 2.5 pixels per point), then moves each edge to the wall it found by reading the grayscale across it: the inside face (the default, net floor area), the wall centerline or the outside face, chosen on the card. Edges along an opening take the other walls' thickness. Check and edit corners for critical areas.": "المساحة بالنقر بتتتبع الغرفة على صورة نقطية من اللوحة (من 1 لـ2.5 بكسل لكل نقطة)، بعدين بتحرك كل ضلع للحائط اللي لقيته من قراءة التدرج الرمادي عليه: الوش الداخلي (الافتراضي، صافي مساحة الأرضية)، أو محور الحائط، أو الوش الخارجي، حسب اللي تختاره في الكارت. الأضلاع على فتحة بتاخد سمك الحوائط التانية. راجع وعدّل الأركان في المساحات الحرجة.",
+  "Symbol search compares the picked symbol with every spot on the sheet by normalized correlation. Drawings with symbols at other sizes or heavy overlaps can miss; you confirm every match.": "البحث عن الرمز بيقارن الرمز اللي اخترته بكل مكان في اللوحة بمعامل ارتباط معياري. الرسومات اللي فيها رموز بمقاسات مختلفة أو تداخل كبير ممكن تفوّت؛ وانت اللي بتأكد كل مطابقة.",
+  "Proposes sheet numbers, titles and scales with a reason for each. Nothing changes until you accept.": "بيقترح أرقام اللوحات وعناوينها ومقاييسها مع سبب لكل واحد. مفيش حاجة بتتغير غير لما توافق.",
+  "Read title blocks": "قراءة بلوكات العنوان",
+  "Title block": "بلوك العنوان",
+  "Delete all data on this device": "مسح كل البيانات من الجهاز ده",
+  "Restore defaults": "استعادة الافتراضي",
+  "Theme": "المظهر",
+  "Light": "فاتح",
+  "Dark": "داكن",
+  "Follow the system": "حسب النظام",
+  "Units and display": "الوحدات والعرض",
+  "Feet and inches": "قدم وبوصة",
+  "Decimal feet": "قدم عشري",
+  "Inches": "بوصة",
+  "Yards": "ياردة",
+  "Meters": "متر",
+  "Centimeters": "سنتيمتر",
+  "Millimeters": "ملليمتر",
+  "Decimals": "أرقام عشرية",
+  "Fractions": "كسور",
+  "Snap": "الالتصاق",
+  "Viewports": "إطارات العرض",
+  "Draw a viewport": "ارسم إطار عرض",
+  "Apply to": "تطبيق على",
+  "This page": "الصفحة دي",
+  "All pages": "كل الصفحات",
+  "Pages without a scale": "صفحات بدون مقياس",
+  "Apply to all sheets": "تطبيق على كل اللوحات",
+  "Clear": "مسح",
+  "Privacy": "الخصوصية",
+  "Network switches": "مفاتيح الشبكة",
+  "Live session": "جلسة مباشرة",
+  "AI on this device": "ذكاء اصطناعي على الجهاز",
+  "AI with your own key": "ذكاء اصطناعي بمفتاحك",
+  "Your key": "المفتاح بتاعك",
+  "Model id": "معرّف الموديل",
+  "Service base address": "عنوان الخدمة",
+  "STUN host (optional)": "خادم STUN (اختياري)",
+  "Keep a copy of opened PDFs on this device so they reopen after a reload": "احتفظ بنسخة من ملفات PDF المفتوحة على الجهاز عشان تفتح تاني بعد إعادة التحميل",
+  "Plan files and markups stay on this device in its storage (about 7.5 MB used).": "ملفات اللوحات والتوضيحات بتفضل على الجهاز في مساحته التخزينية (مستخدم حوالي 7.5 ميجا).",
+  "Everything runs in this browser and the page makes no network requests while these are off. Each one is off until you turn it on.": "كل حاجة بتشتغل في المتصفح ده، والصفحة مش بتبعت أي طلب شبكة وهي مقفولة. كل واحدة مقفولة لحد ما تفتحها.",
+  "Printed scales are only right when the sheet is printed at full size. Reduced sets need calibration against a known dimension.": "المقاييس المطبوعة صح بس لو اللوحة مطبوعة بالحجم الكامل. المجموعات المصغرة محتاجة معايرة على بعد معروف.",
+  "Rule: set the scale from the title block automatically on pages that have none (undoable)": "قاعدة: خد المقياس من بلوك العنوان أوتوماتيك في الصفحات اللي ملهاش مقياس (ينفع ترجع عنها)",
+  "Scale: real inches per PDF point (1/72 in of paper). Calibrate divides the known length by the distance between the two picked points.": "المقياس: بوصة حقيقية لكل نقطة PDF (1/72 بوصة من الورق). المعايرة بتقسم الطول المعروف على المسافة بين النقطتين المختارتين.",
+  "A sheet with details at other scales: draw a viewport around each, give it its scale, and measurements inside use it.": "لوحة فيها تفاصيل بمقاييس تانية: ارسم إطار عرض حوالين كل تفصيلة، حدد مقياسه، والقياسات اللي جواه هتستخدمه.",
+  "Keep the key on this device (otherwise it is forgotten when this page closes). It is never put in exports or markup files.": "احتفظ بالمفتاح على الجهاز (غير كده بينسى لما الصفحة تتقفل). مش بيتحط في التصدير ولا في ملفات التوضيحات.",
+  "Text recognition for scanned sheets. Turning it on allows one download of the English language data (2.8 MB) from cdn.jsdelivr.net, pinned and checked against its fingerprint, and loads the text engine from this site the same way. The recognition itself runs on this device.": "التعرف على النص في اللوحات الممسوحة. تشغيله بيسمح بتحميل واحد لبيانات اللغة الإنجليزية (2.8 ميجا) من cdn.jsdelivr.net، مثبتة ومتحققة من بصمتها، وبيحمّل محرك النص من الموقع ده بنفس الطريقة. التعرف نفسه بيشتغل على الجهاز.",
+  "Answers questions about your plans with a small open model that runs here, on the graphics chip (WebGPU). Turning it on allows one download of the model, about 0.9 GB, from huggingface.co (one fixed revision) and raw.githubusercontent.com, with its library from cdn.jsdelivr.net; every file is pinned by its hash and checked before it is used, and the browser keeps them, so it downloads once. It needs about 1.6 GB of graphics memory. Nothing about your plans leaves this device.": "بيجاوب على أسئلة عن لوحاتك بموديل صغير مفتوح بيشتغل هنا على كارت الرسومات (WebGPU). تشغيله بيسمح بتحميل واحد للموديل، حوالي 0.9 جيجا، من huggingface.co (نسخة واحدة محددة) وraw.githubusercontent.com، ومكتبته من cdn.jsdelivr.net؛ كل ملف مثبت بالهاش بتاعه ومتحقق قبل استخدامه، والمتصفح بيحتفظ بيهم فبيتحملوا مرة واحدة. محتاج حوالي 1.6 جيجا من ذاكرة الرسومات. مفيش أي حاجة عن لوحاتك بتطلع من الجهاز ده.",
+  "Answers questions with the AI service you set below (any service with an OpenAI-compatible chat completions API, or a model server on this computer), using your key, which stays on this device. Before anything is sent you see exactly what goes: the question and the takeoff data the model may read, never the PDF unless you tick it. That service's terms apply to what you send.": "بيجاوب على الأسئلة بخدمة الذكاء الاصطناعي اللي تحددها تحت (أي خدمة عندها واجهة محادثة متوافقة مع OpenAI، أو سيرفر موديل على الجهاز ده)، بمفتاحك اللي بيفضل على الجهاز. قبل أي إرسال بتشوف بالظبط اللي بيتنقل: السؤال وبيانات الحصر اللي الموديل ممكن يقراها، ومش الـPDF إلا لو علّمت عليه. شروط الخدمة دي هي اللي بتنطبق على اللي بتبعته.",
+  "Your own AI service (OpenAI-compatible API): any service with an OpenAI-compatible chat completions API, or a model server on this computer (http://localhost or http://127.0.0.1). Requests go only to the address you type here.": "خدمة الذكاء الاصطناعي بتاعتك (واجهة متوافقة مع OpenAI): أي خدمة عندها واجهة محادثة متوافقة مع OpenAI، أو سيرفر موديل على الجهاز ده (http://localhost أو http://127.0.0.1). الطلبات بتروح بس للعنوان اللي بتكتبه هنا.",
+  "Work on the same plan set with teammates at the same time, peer to peer. Markups, cursors and comments go directly between devices, encrypted; the PDF never leaves this device. With no STUN host set, only the local network is used.": "اشتغل على نفس مجموعة اللوحات مع زمايلك في نفس الوقت، من جهاز لجهاز. التوضيحات والمؤشرات والتعليقات بتروح مباشرة بين الأجهزة مشفرة؛ والـPDF مش بيطلع من الجهاز ده. من غير خادم STUN، الشبكة المحلية بس هي اللي بتتستخدم.",
+  "Leave empty to keep live sessions on the local network. A STUN host (for example a public one your team trusts) lets peers on different networks find each other; only connection addresses go to it, never markups.": "سيبه فاضي عشان الجلسات المباشرة تفضل على الشبكة المحلية. خادم STUN (مثلاً واحد عام فريقك واثق فيه) بيخلي الأجهزة على شبكات مختلفة تلاقي بعضها؛ عناوين الاتصال بس هي اللي بتروح له، ومش التوضيحات أبداً.",
+  "paste your key": "الصق مفتاحك هنا",
+  "the model id the service uses": "معرّف الموديل اللي الخدمة بتستخدمه",
+  "No scale: calibrate or pick one": "بدون مقياس: عاير أو اختار",
+  "no scale": "بدون مقياس",
+  "Document": "المستند",
+  "Navigate": "التنقل",
+  "Compare revisions": "مقارنة المراجعات",
+  "Flatten to PDF": "دمج في PDF",
+  "Settings": "الإعدادات",
+  "Open PDF": "فتح PDF",
+  "Example data": "بيانات تجريبية",
+  "Example data: an invented three-sheet plan set. Read title blocks in Sheets, calibrate, and measure.": "بيانات تجريبية: مجموعة من تلات لوحات متخيلة. اقرأ بلوكات العنوان في اللوحات، عاير، وقِس.",
+  "Calibrate. Click two points, or press and drag. Hold Shift to lock the angle.": "معايرة. اضغط على نقطتين، أو اضغط واسحب. امسك Shift لتثبيت الزاوية.",
+  "More": "المزيد",
+  "Tool, Shift+Alt+K": "أداة، Shift+Alt+K",
+  "This sheet, 1": "اللوحة دي، 1",
+  "Default assembly: Asphalt shingle roof": "التجميعة الافتراضية: سقف قرميد أسفلتي",
+  "(none)": "(بدون)",
+  "Mouse wheel": "عجلة الماوس",
+  "Scroll": "تمرير",
+  "OCR": "OCR",
+  "sheet number \"C-101\" is the largest sheet code in the title block area; title \"SITE PLAN\" is the largest text line beside the sheet number; scale note \"1\" = 20'\" in the title block.": "رقم اللوحة \"C-101\" هو أكبر كود لوحة في منطقة بلوك العنوان؛ العنوان \"SITE PLAN\" هو أكبر سطر نص جنب رقم اللوحة؛ ملاحظة المقياس \"1\" = 20'\" في بلوك العنوان.",
+});
+const AR_ATTR = {
+  "Add assemblies from a file": "إضافة تجميعات من ملف",
+  "Collapse or expand the markups list": "طي أو فتح قائمة التوضيحات",
+  "Find a preset": "ابحث عن إعداد",
+  "First page": "أول صفحة",
+  "Last page": "آخر صفحة",
+  "Next page": "الصفحة التالية",
+  "Previous page": "الصفحة السابقة",
+  "Import a markup summary": "استيراد ملخص توضيحات",
+  "Import a price list": "استيراد قائمة أسعار",
+  "Import a tool chest": "استيراد صندوق أدوات",
+  "Layer name": "اسم الطبقة",
+  "Layout pattern": "نمط التوزيع",
+  "Left panels": "اللوحات اليسرى",
+  "Right panels": "اللوحات اليمنى",
+  "Pages, sheets and search": "الصفحات واللوحات والبحث",
+  "Properties, tool chest, layers and measurements": "الخصائص وصندوق الأدوات والطبقات والقياسات",
+  "Markups list and estimate": "قائمة التوضيحات والتقدير",
+  "Markups on this page": "التوضيحات على الصفحة دي",
+  "Merge a teammate's markup file": "دمج ملف توضيحات من زميل",
+  "Open a PDF": "فتح PDF",
+  "Open a markup file": "فتح ملف توضيحات",
+  "Open a revision to compare": "افتح مراجعة للمقارنة",
+  "Other color": "لون تاني",
+  "Pencil set": "طقم الأقلام",
+  "Resize the markups list": "تغيير حجم قائمة التوضيحات",
+  "Selected measurement": "القياس المحدد",
+  "Sheet view": "عرض اللوحة",
+  "Snap to content": "الالتصاق بالمحتوى",
+  "Snap to grid": "الالتصاق بالشبكة",
+  "Snap to markups": "الالتصاق بالتوضيحات",
+  "Tile size preset": "إعداد مقاس البلاط",
+  "Zoom level, click to fit the page": "مستوى التكبير، اضغط لملاءمة الصفحة",
+  "Menu": "القائمة",
+  "More": "المزيد",
+  "Amber": "أمبر",
+  "Cobalt": "كوبالت",
+  "Graphite": "جرافيت",
+  "Plum": "برقوقي",
+  "Redline": "أحمر",
+  "Sky": "سماوي",
+  "Viridian": "فيريديان",
+  "stun.example.org:3478": "stun.example.org:3478",
+  "https://your-service.example/v1 or http://localhost:11434/v1": "https://your-service.example/v1 or http://localhost:11434/v1",
+};
+Object.assign(AR_DICT, {
+  "circle": "دائرة",
+  "diamond": "معيّن",
+  "Approved stamp": "ختم معتمد",
+  "Not approved stamp": "ختم غير معتمد",
+  "RFI callout": "وسيلة إيضاح RFI",
+  "Revision cloud": "سحابة مراجعة",
+  "Review": "مراجعة",
+  "Duplex receptacles": "مخارج مزدوجة",
+  "Interior doors": "أبواب داخلية",
+  "Volume is net area times depth. Pitched area is plan area times the square root of 1 + (rise/12) squared. Wall area is length times height.": "الحجم = صافي المساحة × العمق. المساحة المائلة = مساحة المسقط × جذر (1 + (الميل/12)²). مساحة الحائط = الطول × الارتفاع.",
+  "Main menu": "القائمة الرئيسية",
+  "Tools": "الأدوات",
+  "Left panel": "اللوحة اليسرى",
+  "Right panel": "اللوحة اليمنى",
+  "Show or hide the left panel": "إظهار أو إخفاء اللوحة اليسرى",
+  "Show or hide the right panel": "إظهار أو إخفاء اللوحة اليمنى",
+  "This page has no scale. Open Measurements to calibrate or pick one": "الصفحة دي ملهاش مقياس. افتح القياسات عشان تعاير أو تختار مقياس.",
+  "Lock to 0, 45 and 90 degrees (hold Shift for one segment)": "تثبيت على 0 و45 و90 درجة (امسك Shift لقطعة واحدة)",
+});
 const AR_STATUS_LABEL = { Open: "مفتوح", Accepted: "مقبول", Rejected: "مرفوض", Completed: "مكتمل", Review: "مراجعة", Cancelled: "ملغي" };
 function statusLabel(s, empty) {
   if (!s) return empty;
   return HASR_AR ? (AR_STATUS_LABEL[s] || s) : s;
+}
+// A preset name carries both languages as "English / Arabic"; show the one in use.
+function presetName(s) {
+  if (typeof s !== "string") return s;
+  const p = s.split(" / ");
+  if (p.length === 2 && !/[\u0600-\u06FF]/.test(p[0]) && /[\u0600-\u06FF]/.test(p[1])) {
+    return HASR_AR ? p[1] : p[0];
+  }
+  return s;
 }
 function TR(s) {
   if (typeof s !== "string" || !s) return s;
@@ -41153,11 +41347,74 @@ const AR_TEXT_RULES = [
   [/^(\d+)\s+markups?$/i, (m) => m[1] + " توضيح"],
   [/^(\d+)\s+sheets?$/i, (m) => m[1] + " لوحة"],
   [/^(\d+)\s+selected$/i, (m) => m[1] + " مختار"],
+  [/^Page\s+(\d+)$/i, (m) => "صفحة " + m[1]],
+  [/^Sheet\s+(\S+)$/i, (m) => "لوحة " + m[1]],
+  [/^depth\s+([\d.]+)\s+in$/i, (m) => "عمق " + m[1] + " بوصة"],
+  [/^Default assembly:\s*(.+)$/i, (m) => "التجميعة الافتراضية: " + (arWordFor(m[1]) || m[1])],
+  [/^on\s+(.+)$/i, (m) => "على " + (arWordFor(m[1]) || m[1])],
+  [/^Use\s+(.+)$/i, (m) => "استخدم " + m[1]],
 ];
+// One word of the interface vocabulary, for names built inside a longer label.
+function arWordFor(t) {
+  if (!t) return null;
+  if (Object.prototype.hasOwnProperty.call(AR_DICT, t)) return AR_DICT[t];
+  const cap = t.charAt(0).toUpperCase() + t.slice(1);
+  if (Object.prototype.hasOwnProperty.call(AR_DICT, cap)) return AR_DICT[cap];
+  if (Object.prototype.hasOwnProperty.call(AR_ATTR, t)) return AR_ATTR[t];
+  if (Object.prototype.hasOwnProperty.call(AR_ATTR, cap)) return AR_ATTR[cap];
+  for (const [re, fn] of AR_TEXT_RULES) { const m = t.match(re); if (m && !/^on\s/i.test(t)) return fn(m); }
+  return null;
+}
+// Preset summaries and layer names are built as "Tool, Layer, Subject". Translate each part.
+function arCommaLine(t) {
+  if (t.indexOf(", ") < 0 || t.length > 90) return null;
+  const parts = t.split(", ");
+  if (parts.length < 2 || parts.length > 4) return null;
+  const out = [];
+  for (const p of parts) {
+    const w = arWordFor(p.trim());
+    if (!w) return null;
+    out.push(w);
+  }
+  return out.join("، ");
+}
 function arTextFor(t) {
   if (Object.prototype.hasOwnProperty.call(AR_DICT, t)) return AR_DICT[t];
   for (const [re, fn] of AR_TEXT_RULES) { const m = t.match(re); if (m) return fn(m); }
-  return null;
+  return arCommaLine(t);
+}
+// Tooltips, aria labels and placeholders: the same dictionary, plus the shapes the viewer
+// builds them in ("Area (Shift+Alt+A)", "More measure tools", "Hide Walls", "Lock Roof").
+function arAttrFor(s) {
+  if (typeof s !== "string" || !s) return null;
+  const t = s.trim();
+  if (Object.prototype.hasOwnProperty.call(AR_ATTR, t)) return AR_ATTR[t];
+  let m;
+  if ((m = t.match(/^More for (.+)$/))) { const w = arWordFor(m[1]); return w ? "المزيد: " + w : null; }
+  if ((m = t.match(/^More (.+) tools$/))) { const w = arWordFor(m[1]); return w ? "المزيد من أدوات " + w : null; }
+  if (t === "More tools") return "المزيد من الأدوات";
+  if ((m = t.match(/^Hide (.+)$/))) { const w = arWordFor(m[1]); return w ? "إخفاء " + w : null; }
+  if ((m = t.match(/^Lock (.+)$/))) { const w = arWordFor(m[1]); return w ? "قفل " + w : null; }
+  if ((m = t.match(/^(.+?)\s*(\([A-Za-z0-9+]{1,16}\))$/))) {
+    const w = arWordFor(m[1].trim());
+    if (w) return w + " " + m[2];
+  }
+  return arTextFor(t);
+}
+function arAttrOne(e) {
+  if (!HASR_AR || !e || e.nodeType !== 1 || !e.getAttribute) return;
+  for (const a of ["title", "aria-label", "placeholder", "alt"]) {
+    const v = e.getAttribute(a);
+    if (!v) continue;
+    const ar = arAttrFor(v);
+    if (ar && ar !== v) e.setAttribute(a, ar);
+  }
+}
+function arAttrWalk(root) {
+  if (!HASR_AR || !root || root.nodeType !== 1) return;
+  arAttrOne(root);
+  if (!root.querySelectorAll) return;
+  for (const e of root.querySelectorAll("[title],[aria-label],[placeholder],[alt]")) arAttrOne(e);
 }
 function arWalk(root) {
   if (!HASR_AR || !root) return;
@@ -41170,18 +41427,19 @@ function arWalk(root) {
     const p = n.parentElement;
     if (!p || (p.closest && p.closest(skip))) continue;
     const ar = arTextFor(t);
-    if (ar) jobs.push([n, ar]);
+    if (ar && ar !== t) jobs.push([n, ar]);
   }
   for (const [node, ar] of jobs) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), ar);
 }
 function arWatch() {
   if (!HASR_AR) return;
   arWalk(document.body);
+  arAttrWalk(document.body);
   const mo = new MutationObserver((recs) => {
     for (const r of recs) {
       if (r.type === "characterData") { if (r.target.parentElement) arWalk(r.target.parentElement); continue; }
       for (const nd of r.addedNodes) {
-        if (nd.nodeType === 1) arWalk(nd);
+        if (nd.nodeType === 1) { arWalk(nd); arAttrWalk(nd); }
         else if (nd.nodeType === 3 && nd.parentElement) arWalk(nd.parentElement);
       }
     }
@@ -44672,10 +44930,10 @@ function renderChest() {
       const on = !!(S.preset && S.preset.id === p.id);
       const b = el("button", { type: "button", cls: "chest-item", id: "preset-" + p.id, style: "--pc:" + presetColor(p), "aria-pressed": on ? "true" : "false" }, [
         el("span", { cls: "ic" }, [icon(TOOL[p.tool] ? TOOL[p.tool].icon : "select")]),
-        el("span", { cls: "nm" }, [el("b", { text: p.name }), el("span", { text: presetSummary(p) })]),
+        el("span", { cls: "nm" }, [el("b", { text: presetName(p.name) }), el("span", { text: presetSummary(p) })]),
       ]);
       b.addEventListener("click", () => { if (on) setTool(p.tool); else setTool(p.tool, p); });
-      const del = el("button", { type: "button", cls: "iconbtn", "aria-label": "Remove preset " + p.name, title: "Remove" }, [icon("trash")]);
+      const del = el("button", { type: "button", cls: "iconbtn", "aria-label": (HASR_AR ? "حذف الإعداد " : "Remove preset ") + presetName(p.name), title: "Remove" }, [icon("trash")]);
       del.addEventListener("click", () => { S.presets = S.presets.filter((x) => x.id !== p.id); kvSet("presets", S.presets); renderChest(); });
       g.append(el("div", { cls: "chest-row" }, [b, del]));
     }
@@ -45537,7 +45795,7 @@ async function importBtx(file) {
   presets.forEach((p, i) => {
     const cb = el("input", { type: "checkbox", id: "btx-p-" + i, checked: true, "aria-label": "Import " + p.name });
     cb.addEventListener("change", () => { if (cb.checked) use.add(i); else use.delete(i); });
-    list.append(el("li", { cls: "cand ocr" }, [cb, el("span", { cls: "w" }, [el("b", { text: p.name }), el("span", { text: (C.TYPE_LABELS[p.tool] || p.tool) + (p.subject && p.subject !== p.name ? ", subject " + p.subject : "") + (p.color ? ", " + p.color : "") })])]));
+    list.append(el("li", { cls: "cand ocr" }, [cb, el("span", { cls: "w" }, [el("b", { text: presetName(p.name) }), el("span", { text: (C.TYPE_LABELS[p.tool] || p.tool) + (p.subject && p.subject !== p.name ? ", subject " + p.subject : "") + (p.color ? ", " + p.color : "") })])]));
   });
   openDialog({ title: "Tools in " + cleanName(f.title || file.name, 60), icon: "chest", src: presets.length + " of " + f.items.length, wide: true, cls: "auto", body: el("div", null, [
     el("div", { cls: "why" }, [el("b", { text: "Why" }), el("span", { text: "Each tool in a Revu tool chest is a stored annotation. Its type, subject, colors, line width, opacity and text are read; " + (failed ? failed + " tools of other kinds are skipped. " : "") + "Measurement scales are not part of a tool and come from your sheets." })]), list]),
@@ -48282,7 +48540,7 @@ function syncToolbar() {
     const layer = S.preset.layer && layerById(S.preset.layer);
     const off = el("button", { type: "button", cls: "iconbtn", id: "preset-disarm", "aria-label": "Disarm the preset", title: "Disarm the preset" }, [icon("close")]);
     off.addEventListener("click", () => setTool(S.tool));
-    chip.append(el("span", { cls: "sw" }), el("span", { cls: "only-desk", text: "Preset:" }), el("b", { text: S.preset.name }), ...(layer ? [el("span", { cls: "only-desk", text: "on " + layer.name })] : []), off);
+    chip.append(el("span", { cls: "sw" }), el("span", { cls: "only-desk", text: HASR_AR ? "الإعداد:" : "Preset:" }), el("b", { text: presetName(S.preset.name) }), ...(layer ? [el("span", { cls: "only-desk", text: (HASR_AR ? "على " : "on ") + layer.name })] : []), off);
   }
   for (const b of document.querySelectorAll("#tray .tb[data-tool]")) b.setAttribute("aria-pressed", S.tool === b.dataset.tool ? "true" : "false");
 }
@@ -50292,6 +50550,11 @@ async function openMudStudio() {
     ".mud-dialog{max-width:960px!important;width:96vw}#btn-mud{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;margin-inline:8px}#btn-mud:hover{background:var(--tool-on)}" +
     "";
   document.head.append(css);
+  const langCss = document.createElement("style");
+  langCss.textContent = ".langbtn{font-size:12px;font-weight:700;letter-spacing:.4px;padding:0 9px;min-width:38px;text-transform:none}" +
+    "html.hasr-ar .langbtn{letter-spacing:0;font-size:13px}" +
+    "@media (max-width:600px){.langbtn{min-width:44px;min-height:44px;font-size:13px}}";
+  document.head.append(langCss);
   document.title = HASR_AR ? "حصر | حصر الطوب والأسمنت" : "Hasr | Brick and Cement Takeoff";
   const wmName = $("brand-name"); if (wmName) wmName.textContent = HASR_AR ? "حصر" : "Hasr";
   const wmEye = document.querySelector(".brand .eyebrow"); if (wmEye) wmEye.textContent = HASR_AR ? "حصر الطوب والأسمنت" : "Brick and Cement Takeoff";
@@ -50329,6 +50592,19 @@ async function openMudStudio() {
   });
   themeIcon();
   if (bar && nm) bar.insertBefore(themeBtn, nm);
+  // ---- Arabic / English switch: one visible button in the menubar, on desktop and phone.
+  // Every label is written in the active language while the page loads, so the switch stores
+  // the choice and reloads. Saved takeoffs, presets and the open plan live in storage and come
+  // back unchanged after the reload.
+  const langBtn = el("button", { type: "button", cls: "iconbtn langbtn", id: "btn-hasr-lang",
+    title: HASR_AR ? "التبديل إلى الإنجليزية" : "Switch to Arabic",
+    "aria-label": HASR_AR ? "التبديل إلى الإنجليزية" : "Switch to Arabic",
+    text: HASR_AR ? "EN" : "عربي" });
+  langBtn.addEventListener("click", () => {
+    try { localStorage.setItem("lang", HASR_AR ? "en" : "ar"); } catch (e) {}
+    location.reload();
+  });
+  if (bar && nm) bar.insertBefore(langBtn, nm);
   mudLoad();
   mud.lang = HASR_AR ? "ar" : "en";
   window.mudInspect = Object.freeze({ totals: () => mudTotals(mud), state: () => JSON.parse(JSON.stringify(mud)), xlsx: () => mudXlsx(mud), open: openMudStudio, plan: mudPlan, set: (s) => { mud = s; } });
@@ -50744,6 +51020,7 @@ async function openTileStudio() {
 .hg-btn:hover{filter:brightness(.92)}
 .hg-note{margin:12px 0 0;font-size:11.5px;line-height:1.7;color:var(--muted,#6b5a48)}
 .hg-err{margin:8px 0 0;font-size:12.5px;color:#c0392b;font-weight:600;min-height:1em}
+.hg-lang{margin-top:10px;background:none;border:0;padding:6px 10px;color:var(--accent,#c4622d);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit}
 </style>
 <div id="hasr-gate" hidden>
   <form class="hg-card" id="hasr-gate-form" novalidate>
@@ -50757,6 +51034,7 @@ async function openTileStudio() {
     <p class="hg-err" id="hg-err"></p>
     <button class="hg-btn" type="submit" id="hg-btn"></button>
     <p class="hg-note" id="hg-note"></p>
+    <button type="button" class="hg-lang" id="hg-lang"></button>
   </form>
 </div>
 <script>
@@ -50784,6 +51062,13 @@ async function openTileStudio() {
   document.getElementById("hg-email-label").textContent = L.email;
   document.getElementById("hg-btn").textContent = L.start;
   document.getElementById("hg-note").textContent = L.note;
+  var langLink = document.getElementById("hg-lang");
+  langLink.textContent = AR ? "English" : "عربي";
+  langLink.title = AR ? "Switch to English" : "تحويل الواجهة إلى العربية";
+  langLink.addEventListener("click", function () {
+    try { localStorage.setItem("lang", AR ? "en" : "ar"); } catch (e) {}
+    location.reload();
+  });
   var email = document.getElementById("hg-email");
   var name = document.getElementById("hg-name");
   var err = document.getElementById("hg-err");

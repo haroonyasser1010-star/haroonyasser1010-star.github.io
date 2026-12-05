@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-title" content="Hasr"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <script>window.MUD_MOBILE=matchMedia("(max-width:700px)").matches;if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
-<script>(function(){var l="ar";try{if(localStorage.getItem("lang")==="en")l="en";}catch(e){}window.HASR_LANG=l;window.HASR_AR=(l!=="en");var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark";}catch(e){}var de=document.documentElement;de.lang=l;de.setAttribute("data-theme",t);if(window.HASR_AR)de.classList.add("hasr-ar");document.title=window.HASR_AR?"حصر | حصر الطوب والأسمنت":"Hasr | Brick and Cement Takeoff";})();</script>
-<title>Hasr | Brick and Cement Takeoff</title>
+<script>(function(){var l="ar";try{if(localStorage.getItem("lang")==="en")l="en";}catch(e){}window.HASR_LANG=l;window.HASR_AR=(l!=="en");var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark";}catch(e){}var de=document.documentElement;de.lang=l;de.setAttribute("data-theme",t);if(window.HASR_AR)de.classList.add("hasr-ar");document.title=window.HASR_AR?"حصر":"Hasr";})();</script>
+<title>Hasr</title>
 <link rel="preload" href="fonts/plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Scaleline / Field Tools No. 16. Paper, graphite and one redline: the chrome is graphite and paper
@@ -745,7 +745,7 @@ html.hasr-ar .brand .name{letter-spacing:0;text-transform:none}
     <button class="iconbtn only-desk" id="btn-left-panel" type="button" aria-label="Show or hide the left panel" aria-pressed="true" title="Left panel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM9.5 4.5v15M5.8 8h1.6M5.8 11h1.6"/></svg></button>
     <div class="brand">
       <svg class="mark-svg" viewBox="0 0 60 42" role="img" aria-label="Hasr"><g fill="currentColor"><rect x="0" y="0" width="28" height="12" rx="2"/><rect x="32" y="0" width="28" height="12" rx="2"/><rect x="0" y="15" width="13" height="12" rx="2"/><rect x="17" y="15" width="26" height="12" rx="2"/><rect x="47" y="15" width="13" height="12" rx="2"/><rect x="0" y="30" width="28" height="12" rx="2"/><rect x="32" y="30" width="28" height="12" rx="2"/></g></svg>
-      <span class="wm"><span class="eyebrow">حصر الطوب والأسمنت</span><span class="name" id="brand-name">Hasr</span></span>
+      <span class="wm"><span class="eyebrow"></span><span class="name" id="brand-name">Hasr</span></span>
     </div>
     <nav class="menus" id="menus" aria-label="Main menu"></nav>
     <span class="doc-name" id="doc-name"></span>
@@ -41118,7 +41118,7 @@ const AR_DICT = {
   "Filter markups": "فلترة التوضيحات", "GROUP": "المجموعة", "Close": "إغلاق", "Cancel": "إلغاء", "Save": "حفظ", "Open": "فتح",
   "Import": "استيراد", "Export": "تصدير", "Done": "تم", "Apply": "تطبيق", "OK": "حسنًا", "Add": "إضافة", "Remove": "إزالة",
   "Back": "رجوع", "Next": "التالي", "Undo": "تراجع", "Redo": "إعادة",
-  "Brick Takeoff": "حصر الطوب", "Tile Takeoff": "حصر البلاط", "Tile and Flooring Takeoff": "حصر البلاط والأرضيات", "Brick and Cement Takeoff": "حصر الطوب والأسمنت", "Walls": "الحوائط", "Hasr tools": "أدوات حصر",
+  "Brick Takeoff": "حصر الطوب", "Tile Takeoff": "حصر البلاط", "Tile and Flooring Takeoff": "حصر البلاط والأرضيات", "Walls": "الحوائط", "Hasr tools": "أدوات حصر",
   "Include": "تضمين", "Excel language": "لغة الإكسل",
   "Group": "المجموعة", "None": "بدون", "Subject": "الموضوع", "Type": "النوع", "Page": "الصفحة", "Sheet": "اللوحة",
   "Label": "البيان", "Layer": "الطبقة", "Author": "الكاتب", "Date": "التاريخ", "Measurement": "القياس", "Quantity": "الكمية",
@@ -50318,7 +50318,7 @@ function mudXlsx(s) {
   // --- Summary
   const sm = sheet(SUM, MUDX.dark);
   sm.widths = [34, 14, 14, 14, 14, 16, 16, 16];
-  banner(sm, 8, "حصر كميات الطوب والأسمنت | Brick and Cement Takeoff", sub);
+  banner(sm, 8, "حصر | Hasr", sub);
   put(sm, 0, 6, "الأسعار (أدخل الأسعار هنا) | Prices", S_.hdr); put(sm, 1, 6, "السعر | Price", S_.hdr); put(sm, 2, 6, "الوحدة | Unit", S_.hdr);
   put(sm, 0, 7, "سعر الطوبة الواحدة | Brick price", S_.lbl); put(sm, 1, 7, s.price.brick, S_.inM); put(sm, 2, 7, s.price.currency + T(" / طوبة", " / brick"), S_.txt);
   put(sm, 0, 8, "سعر شيكارة الأسمنت | Cement bag price", S_.lbl); put(sm, 1, 8, s.price.cement, S_.inM); put(sm, 2, 8, s.price.currency + T(" / شيكارة", " / bag"), S_.txt);
@@ -50358,7 +50358,43 @@ function mudXlsx(s) {
   put(sm, 0, r + 3, T("الخانات الصفراء قابلة للتعديل. غيّر الأسعار أو أي مدخل والحسابات في كل الصفحات تتحدث تلقائيا.", "Yellow cells can be edited. Change the prices or any input and every sheet updates."), S_.note); sm.merges.push("A" + (r + 3) + ":H" + (r + 3));
   put(sm, 0, r + 4, T("تقدير تقريبي من القياسات المُدخلة، راجعه قبل أي طلب شراء أو تسعير نهائي.", "Estimate from the entered measurements. Check it before ordering or final pricing."), S_.note); sm.merges.push("A" + (r + 4) + ":H" + (r + 4));
 
-  const sheets = [sm, ws, vs, ds, as];
+  const OPL = T("الأبواب والشبابيك", "Doors and windows");
+  const os_ = sheet(OPL, MUDX.clay);
+  os_.widths = [34, 12, 14, 10, 12, 12, 14, 14];
+  banner(os_, 8, "حصر الأبواب والشبابيك | Doors and windows", sub);
+  ["النوع\nType", "الفئة\nKind", "المصدر\nSource", "العدد\nCount", "العرض م\nWidth", "الارتفاع م\nHeight", "م² للواحد\nArea each", "المساحة الكلية م²\nTotal area"].forEach((h, i) => put(os_, i, 6, h, S_.hdr));
+  os_.heights[6] = 34;
+  const opRows = (s.openings || []).filter((x) => x.on);
+  opRows.forEach((x, i) => {
+    const r = 7 + i, n = x.src === "ifc" ? x.n : (x.cnt || 0);
+    put(os_, 0, r, String(x.name || ""), S_.inT);
+    put(os_, 1, r, x.kind === "door" ? T("باب", "Door") : T("شباك", "Window"), S_.txt);
+    put(os_, 2, r, x.src === "ifc" ? "IFC" : T("المخطط", "Plan"), S_.txt);
+    put(os_, 3, r, n, S_.n0);
+    put(os_, 4, r, x.w, S_.in2); put(os_, 5, r, x.h, S_.in2);
+    put(os_, 6, r, x.w * x.h, S_.n2, "E" + r + "*F" + r);
+    put(os_, 7, r, n * x.w * x.h, S_.n2, "D" + r + "*G" + r);
+  });
+  const oFirst = 7, oLast = 6 + opRows.length;
+  let oR = oLast + 2;
+  const oSum = (k) => opRows.filter((x) => x.kind === k).reduce((a, x) => a + (x.src === "ifc" ? x.n : (x.cnt || 0)), 0);
+  const oAr = (k) => opRows.filter((x) => x.kind === k).reduce((a, x) => a + (x.src === "ifc" ? x.n : (x.cnt || 0)) * x.w * x.h, 0);
+  for (const [lbl, k, lbl2] of [["الأبواب | Doors", "door", "door"], ["الشبابيك | Windows", "window", "window"]]) {
+    put(os_, 0, oR, lbl, S_.tT);
+    for (let c = 1; c < 8; c++) put(os_, c, oR, "", S_.tT);
+    const kw = k === "door" ? T("باب", "Door") : T("شباك", "Window");
+    const rng = (col) => A(col, oFirst, 1) + ":" + A(col, oLast, 1);
+    put(os_, 3, oR, oSum(k), S_.t0, opRows.length ? "SUMIF(" + rng(1) + ',"' + kw + '",' + rng(3) + ")" : null);
+    put(os_, 7, oR, oAr(k), S_.t2, opRows.length ? "SUMIF(" + rng(1) + ',"' + kw + '",' + rng(7) + ")" : null);
+    oR++;
+  }
+  put(os_, 0, oR, "الإجمالي | Total", S_.gT);
+  for (let c = 1; c < 8; c++) put(os_, c, oR, "", S_.gT);
+  put(os_, 3, oR, oSum("door") + oSum("window"), S_.g0, A(3, oR - 2) + "+" + A(3, oR - 1));
+  put(os_, 7, oR, oAr("door") + oAr("window"), S_.g2, A(7, oR - 2) + "+" + A(7, oR - 1));
+  put(os_, 0, oR + 2, T("المصدر IFC معناه مقروء من الملف، المخطط معناه معدود بالضغط على المخطط والمقاس مكتوب مع النوع. الخانات الصفراء قابلة للتعديل.", "Source IFC means read from the file. Plan means counted by clicking on the plan, with the size entered for the type. Yellow cells can be edited."), S_.note);
+  os_.merges.push("A" + (oR + 2) + ":H" + (oR + 2)); os_.heights[oR + 2] = 34;
+  const sheets = opRows.length ? [sm, ws, vs, ds, os_, as] : [sm, ws, vs, ds, as];
   // ---- package
   function sheetXml(sh) {
     const rows = new Map();
@@ -50530,7 +50566,7 @@ function mudRender(body) {
   hasrOpenRecalc();
 }
 async function mudExport() {
-  if (!mud.walls.some((w) => w.on) && !mud.vaults.length && !mud.domes.length) { toast(HASR_AR ? "أضف حوائط أو قبوات أو قباب الأول." : "Add walls, vaults or domes first."); return true; }
+  if (!mud.walls.some((w) => w.on) && !mud.vaults.length && !mud.domes.length && !(mud.openings || []).some((o) => o.on)) { toast(HASR_AR ? "أضف حوائط أو قبوات أو قباب أو أبواب وشبابيك الأول." : "Add walls, vaults, domes, doors or windows first."); return true; }
   const out = mudXlsx(mud);
   const name = ((mud.project || "takeoff").replace(/[\\/:*?"<>|]+/g, " ").trim() || "takeoff") + " - Hasr.xlsx";
   const ok = await saveFile(name, out.bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel");
@@ -50547,7 +50583,7 @@ async function openMudStudio() {
   const body = el("div", { cls: "mud-body", dir: HASR_AR ? "rtl" : "ltr" });
   mudRender(body);
   setTimeout(mudRecalc, 0);
-  openDialog({ title: HASR_AR ? "حصر الطوب والأسمنت" : "Hasr | Brick and Cement Takeoff", icon: "estimate", wide: true, cls: "mud-dialog", body,
+  openDialog({ title: HASR_AR ? "حصر" : "Hasr", icon: "estimate", wide: true, cls: "mud-dialog", body,
     actions: [{ label: "إغلاق | Close" }, { label: "تصدير إكسل | Export Excel", primary: true, id: "mud-export", onClick: mudExport }] });
 }
 // ---- IFC upload (web-ifc, MPL-2.0, runs in the browser; nothing is uploaded anywhere)
@@ -51279,7 +51315,7 @@ function hasrOpeningsSection(body) {
       : (hasIfc ? "IFC openings are already deducted from the IFC walls when they cut the wall in the model (see the report above). The button only spreads the openings you marked on the plan over the plan wall rows by length, into their Openings m² column, which you can still edit."
         : "The button spreads the openings you marked on the plan over the plan wall rows by length, into their Openings m² column, which you can still edit.") }),
   ];
-  return mudSection(A ? "5. الأبواب والشبابيك | Doors and windows" : "5. Doors and windows | الأبواب والشبابيك", kids);
+  return mudSection(A ? "5. الأبواب والشبابيك" : "5. Doors and windows", kids);
 }
 function hasrOpenRecalc() {
   const box = document.getElementById("mud-open-kpis"); if (!box) return;
@@ -51313,7 +51349,7 @@ function hasrFloorsSection() {
   }
   const rows = Array.from(lv.values()).map((g) => el("tr", null, [el("td", { text: g.name }), el("td", { text: String(g.n), cls: "mud-out" }), el("td", { text: mudFmt(g.area, 2), cls: "mud-out" })]));
   const total = Array.from(lv.values()).reduce((a, g) => a + g.area, 0);
-  return mudSection(A ? "6. الأرضيات | Floors" : "6. Floors | الأرضيات", [
+  return mudSection(A ? "6. الأرضيات" : "6. Floors", [
     el("p", { cls: "help", text: A ? "مساحة الأرضيات من غرف IFC أو من قياس مساحة على المخطط (أداة Area)، وبتروح لحاسبة البلاط تحت بنفس الأرقام. افتح الحاسبة علشان النمط والهالك والأسعار."
       : "Floor areas come from the IFC rooms or from an area you draw on the plan (the Area tool), and go to the tile calculator with the same numbers. Open the calculator for pattern, waste and prices." }),
     rows.length ? mudTable([A ? "الدور / المصدر | Level or source" : "Level or source", A ? "عدد الغرف | Rooms" : "Rooms", A ? "المساحة م² | Area m²" : "Area m²"], rows.concat([el("tr", null, [el("td", { text: A ? "الإجمالي" : "Total", style: "font-weight:700" }), el("td"), el("td", { text: mudFmt(total, 2), cls: "mud-out", style: "font-weight:700" })])]))
@@ -51402,7 +51438,7 @@ function hasrEntryShow() {
   const icoPdf = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M11 4h18l9 9v31H11z"/><path d="M29 4v9h9M17 26h14M17 32h14M17 38h8"/></svg>';
   ov = el("div", { id: "hasr-entry", role: "dialog", "aria-modal": "true", "aria-label": A ? "اختار مسار الحصر" : "Choose how to take off" }, [
     el("div", { cls: "he-box" }, [
-      el("h1", { text: A ? "حصر الطوب والأسمنت والأبواب والأرضيات" : "Hasr: bricks, cement, doors and floors" }),
+      el("h1", { text: A ? "حصر" : "Hasr" }),
       el("p", { cls: "he-sub", text: A ? "تحب تحصر من إيه؟" : "What do you want to take off from?" }),
       el("div", { cls: "he-cards" }, [
         card("ifc", icoIfc, A ? "ارفع ملف IFC" : "Upload an IFC", A ? "موديل ريفيت. الأداة بتقرا الحوائط والأبواب والشبابيك والأرضيات بنفسها." : "A Revit model. The tool reads the walls, doors, windows and floors itself.",
@@ -51428,7 +51464,7 @@ function hasrEntryShow() {
     ".he-go{margin-top:6px;background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:8px;padding:10px 18px;font-size:15px}.he-stay{margin-top:16px;background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px;font-family:inherit}" +
     "@media (max-width:700px){.he-cards{grid-template-columns:1fr}.he-box h1{font-size:21px}.he-card{padding:16px}}" +
     "#btn-hasr-mode{background:var(--tint-mark);color:var(--fg);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px;cursor:pointer;margin-inline:6px;white-space:nowrap}#btn-hasr-mode:hover{background:var(--accent);color:var(--accent-ink)}" +
-    "#hasr-ifc-home{display:none;grid-area:work;overflow:auto;background:var(--bg);color:var(--fg);padding:18px 16px}.hasr-mode-ifc #hasr-ifc-home{display:block}.hasr-mode-ifc #toolbar-wrap,.hasr-mode-ifc #work,.hasr-mode-ifc #tray,.hasr-mode-ifc #bottom,.hasr-mode-ifc #statusbar{display:none}" +
+    "#hasr-ifc-home{display:none;grid-area:work;overflow:auto;background:var(--bg);color:var(--fg);padding:18px 16px}.hasr-mode-ifc #hasr-ifc-home{display:block}.hasr-mode-ifc #toolbar-wrap,.hasr-mode-ifc #work,.hasr-mode-ifc #tray,.hasr-mode-ifc #bottom,.hasr-mode-ifc #statusbar,.hasr-mode-ifc #sheetbar{display:none}" +
     ".hh-wrap{max-width:900px;margin:0 auto}.hh-wrap h2{margin:0 0 10px;font-size:22px}.hh-steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.hh-step{display:flex;gap:8px;align-items:center;padding:6px 12px;border:1px solid var(--hair);border-radius:999px;background:var(--surface);font-size:13px;color:var(--muted)}" +
     ".hh-step.on{border-color:var(--accent);color:var(--fg);font-weight:700}.hh-step.done{color:var(--good)}.hh-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700}.hh-step.done .hh-n{background:var(--good)}" +
     ".hh-drop{border:2px dashed var(--accent);border-radius:14px;background:var(--surface);padding:26px 16px;text-align:center;cursor:pointer}.hh-drop:hover,.hh-drop:focus-visible{background:var(--tint-mark);outline:none}.hh-drop-t{font-size:18px;font-weight:700}.hh-drop-s{font-size:13px;color:var(--muted);margin-top:4px}" +
@@ -51465,9 +51501,9 @@ function hasrEntryShow() {
     "html.hasr-ar .langbtn{letter-spacing:0;font-size:13px}" +
     "@media (max-width:600px){.langbtn{min-width:44px;min-height:44px;font-size:13px}}";
   document.head.append(langCss);
-  document.title = HASR_AR ? "حصر | حصر الطوب والأسمنت" : "Hasr | Brick and Cement Takeoff";
+  document.title = HASR_AR ? "حصر" : "Hasr";
   const wmName = $("brand-name"); if (wmName) wmName.textContent = HASR_AR ? "حصر" : "Hasr";
-  const wmEye = document.querySelector(".brand .eyebrow"); if (wmEye) wmEye.textContent = HASR_AR ? "حصر الطوب والأسمنت" : "Brick and Cement Takeoff";
+  const wmEye = document.querySelector(".brand .eyebrow"); if (wmEye) wmEye.textContent = "";
   if (HASR_AR) {
     document.querySelectorAll(".tabs button[role=tab]").forEach((b) => {
       const t = b.querySelector("span.t");
@@ -51484,7 +51520,7 @@ function hasrEntryShow() {
     const fn = $("footer-note"); if (fn) fn.textContent = "من تطوير Will Whitmire. يعمل بالكامل في متصفحك؛ لا يُرفع أي شيء تدخله.";
     const sb = $("sb-scale"); if (sb && sb.textContent.includes("No scale")) sb.textContent = "بدون سكيل: عاير";
   }
-  const btn = el("button", { type: "button", id: "btn-mud", title: "Brick and Cement Takeoff", text: "Brick Takeoff" });
+  const btn = el("button", { type: "button", id: "btn-mud", title: "Brick Takeoff", text: "Brick Takeoff" });
   btn.addEventListener("click", openMudStudio);
   const bar = $("menubar"), nm = $("doc-name");
   if (bar && nm) bar.insertBefore(btn, nm);
@@ -51824,7 +51860,7 @@ async function openTileStudio() {
   const body = el("div", { cls: "mud-body tile-body", dir: HASR_AR ? "rtl" : "ltr" });
   tileRender(body);
   setTimeout(tileRecalc, 0);
-  openDialog({ title: HASR_AR ? "حصر البلاط والأرضيات" : "Hasr | Tile and Flooring Takeoff", icon: "grid", wide: true, cls: "mud-dialog", body,
+  openDialog({ title: HASR_AR ? "حصر" : "Hasr", icon: "grid", wide: true, cls: "mud-dialog", body,
     actions: [{ label: "إغلاق | Close" }, { label: "تصدير إكسل | Export Excel", primary: true, id: "tile-export", onClick: tileExport }] });
 }
 (function tileInstall() {
@@ -51953,13 +51989,13 @@ async function openTileStudio() {
 (function hasrGate() {
   var AR = window.HASR_AR !== false;
   var L = AR ? {
-    title: "حَصْر", sub: "برنامج حصر الطوب والأسمنت من اللوحات المعمارية",
+    title: "حَصْر", sub: "برنامج حصر من اللوحات أو من موديل ريفيت",
     name: "الاسم", email: "البريد الإلكتروني", start: "ابدأ الاستخدام",
     note: "التسجيل بإيميلك عشان يوصلك كل جديد عن البرنامج. مش هنبعت إعلانات.",
     bad: "اكتب إيميل صحيح",
     badname: "اكتب اسمك"
   } : {
-    title: "Hasr", sub: "Brick and cement takeoff from architectural plans",
+    title: "Hasr", sub: "Hasr: a takeoff program from plans or from a Revit model",
     name: "Name", email: "Email", start: "Start",
     note: "Sign up so we can reach you about updates. No spam.",
     bad: "Enter a valid email",

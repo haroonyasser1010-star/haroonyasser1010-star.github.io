@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-title" content="Hasr"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <script>window.MUD_MOBILE=matchMedia("(max-width:700px)").matches;if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
-<script>(function(){var l="ar";try{if(localStorage.getItem("lang")==="en")l="en";}catch(e){}window.HASR_LANG=l;window.HASR_AR=(l!=="en");var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark";}catch(e){}var de=document.documentElement;de.lang=l;de.setAttribute("data-theme",t);if(window.HASR_AR)de.classList.add("hasr-ar");document.title=window.HASR_AR?"حصر | حصر الطوب والأسمنت":"Hasr | Brick and Cement Takeoff";})();</script>
-<title>Hasr | Brick and Cement Takeoff</title>
+<script>(function(){var l="ar";try{if(localStorage.getItem("lang")==="en")l="en";}catch(e){}window.HASR_LANG=l;window.HASR_AR=(l!=="en");var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark";}catch(e){}var de=document.documentElement;de.lang=l;de.setAttribute("data-theme",t);if(window.HASR_AR)de.classList.add("hasr-ar");document.title=window.HASR_AR?"حصر":"Hasr";})();</script>
+<title>Hasr</title>
 <link rel="preload" href="fonts/plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Scaleline / Field Tools No. 16. Paper, graphite and one redline: the chrome is graphite and paper
@@ -745,7 +745,7 @@ html.hasr-ar .brand .name{letter-spacing:0;text-transform:none}
     <button class="iconbtn only-desk" id="btn-left-panel" type="button" aria-label="Show or hide the left panel" aria-pressed="true" title="Left panel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM9.5 4.5v15M5.8 8h1.6M5.8 11h1.6"/></svg></button>
     <div class="brand">
       <svg class="mark-svg" viewBox="0 0 60 42" role="img" aria-label="Hasr"><g fill="currentColor"><rect x="0" y="0" width="28" height="12" rx="2"/><rect x="32" y="0" width="28" height="12" rx="2"/><rect x="0" y="15" width="13" height="12" rx="2"/><rect x="17" y="15" width="26" height="12" rx="2"/><rect x="47" y="15" width="13" height="12" rx="2"/><rect x="0" y="30" width="28" height="12" rx="2"/><rect x="32" y="30" width="28" height="12" rx="2"/></g></svg>
-      <span class="wm"><span class="eyebrow">حصر الطوب والأسمنت</span><span class="name" id="brand-name">Hasr</span></span>
+      <span class="wm"><span class="eyebrow"></span><span class="name" id="brand-name">Hasr</span></span>
     </div>
     <nav class="menus" id="menus" aria-label="Main menu"></nav>
     <span class="doc-name" id="doc-name"></span>
@@ -41115,7 +41115,7 @@ const AR_DICT = {
   "Filter markups": "فلترة التوضيحات", "GROUP": "المجموعة", "Close": "إغلاق", "Cancel": "إلغاء", "Save": "حفظ", "Open": "فتح",
   "Import": "استيراد", "Export": "تصدير", "Done": "تم", "Apply": "تطبيق", "OK": "حسنًا", "Add": "إضافة", "Remove": "إزالة",
   "Back": "رجوع", "Next": "التالي", "Undo": "تراجع", "Redo": "إعادة",
-  "Brick Takeoff": "حصر الطوب", "Tile Takeoff": "حصر البلاط", "Tile and Flooring Takeoff": "حصر البلاط والأرضيات", "Brick and Cement Takeoff": "حصر الطوب والأسمنت", "Walls": "الحوائط", "Hasr tools": "أدوات حصر",
+  "Brick Takeoff": "حصر الطوب", "Tile Takeoff": "حصر البلاط", "Tile and Flooring Takeoff": "حصر البلاط والأرضيات", "Walls": "الحوائط", "Hasr tools": "أدوات حصر",
   "Include": "تضمين", "Excel language": "لغة الإكسل",
   "Group": "المجموعة", "None": "بدون", "Subject": "الموضوع", "Type": "النوع", "Page": "الصفحة", "Sheet": "اللوحة",
   "Label": "البيان", "Layer": "الطبقة", "Author": "الكاتب", "Date": "التاريخ", "Measurement": "القياس", "Quantity": "الكمية",
@@ -50314,7 +50314,7 @@ function mudXlsx(s) {
   // --- Summary
   const sm = sheet(SUM, MUDX.dark);
   sm.widths = [34, 14, 14, 14, 14, 16, 16, 16];
-  banner(sm, 8, "حصر كميات الطوب والأسمنت | Brick and Cement Takeoff", sub);
+  banner(sm, 8, "حصر | Hasr", sub);
   put(sm, 0, 6, "الأسعار (أدخل الأسعار هنا) | Prices", S_.hdr); put(sm, 1, 6, "السعر | Price", S_.hdr); put(sm, 2, 6, "الوحدة | Unit", S_.hdr);
   put(sm, 0, 7, "سعر الطوبة الواحدة | Brick price", S_.lbl); put(sm, 1, 7, s.price.brick, S_.inM); put(sm, 2, 7, s.price.currency + T(" / طوبة", " / brick"), S_.txt);
   put(sm, 0, 8, "سعر شيكارة الأسمنت | Cement bag price", S_.lbl); put(sm, 1, 8, s.price.cement, S_.inM); put(sm, 2, 8, s.price.currency + T(" / شيكارة", " / bag"), S_.txt);
@@ -50537,7 +50537,7 @@ async function openMudStudio() {
   const body = el("div", { cls: "mud-body", dir: HASR_AR ? "rtl" : "ltr" });
   mudRender(body);
   setTimeout(mudRecalc, 0);
-  openDialog({ title: HASR_AR ? "حصر الطوب والأسمنت" : "Hasr | Brick and Cement Takeoff", icon: "estimate", wide: true, cls: "mud-dialog", body,
+  openDialog({ title: HASR_AR ? "حصر" : "Hasr", icon: "estimate", wide: true, cls: "mud-dialog", body,
     actions: [{ label: "إغلاق | Close" }, { label: "تصدير إكسل | Export Excel", primary: true, id: "mud-export", onClick: mudExport }] });
 }
 (function mudInstall() {
@@ -50555,9 +50555,9 @@ async function openMudStudio() {
     "html.hasr-ar .langbtn{letter-spacing:0;font-size:13px}" +
     "@media (max-width:600px){.langbtn{min-width:44px;min-height:44px;font-size:13px}}";
   document.head.append(langCss);
-  document.title = HASR_AR ? "حصر | حصر الطوب والأسمنت" : "Hasr | Brick and Cement Takeoff";
+  document.title = HASR_AR ? "حصر" : "Hasr";
   const wmName = $("brand-name"); if (wmName) wmName.textContent = HASR_AR ? "حصر" : "Hasr";
-  const wmEye = document.querySelector(".brand .eyebrow"); if (wmEye) wmEye.textContent = HASR_AR ? "حصر الطوب والأسمنت" : "Brick and Cement Takeoff";
+  const wmEye = document.querySelector(".brand .eyebrow"); if (wmEye) wmEye.textContent = "";
   if (HASR_AR) {
     document.querySelectorAll(".tabs button[role=tab]").forEach((b) => {
       const t = b.querySelector("span.t");
@@ -50574,7 +50574,7 @@ async function openMudStudio() {
     const fn = $("footer-note"); if (fn) fn.textContent = "من تطوير Will Whitmire. يعمل بالكامل في متصفحك؛ لا يُرفع أي شيء تدخله.";
     const sb = $("sb-scale"); if (sb && sb.textContent.includes("No scale")) sb.textContent = "بدون سكيل: عاير";
   }
-  const btn = el("button", { type: "button", id: "btn-mud", title: "Brick and Cement Takeoff", text: "Brick Takeoff" });
+  const btn = el("button", { type: "button", id: "btn-mud", title: "Brick Takeoff", text: "Brick Takeoff" });
   btn.addEventListener("click", openMudStudio);
   const bar = $("menubar"), nm = $("doc-name");
   if (bar && nm) bar.insertBefore(btn, nm);

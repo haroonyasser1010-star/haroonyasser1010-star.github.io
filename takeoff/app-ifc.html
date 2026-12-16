@@ -51385,7 +51385,12 @@ function hasrModeApply(mode) {
   const h = document.documentElement;
   h.classList.toggle("hasr-mode-ifc", mode === "ifc"); h.classList.toggle("hasr-mode-pdf", mode === "pdf");
   const pill = document.getElementById("btn-hasr-mode");
-  if (pill) { pill.textContent = (mode === "ifc" ? (HASR_AR ? "مسار IFC" : "IFC path") : (HASR_AR ? "مسار PDF" : "PDF path")) + "  \u21C4"; pill.dataset.mode = mode; }
+  if (pill) {
+    const lbl = document.createElement("span"); lbl.className = "hasr-mode-lbl";
+    lbl.textContent = (mode === "ifc" ? (HASR_AR ? "مسار IFC" : "IFC path") : (HASR_AR ? "مسار PDF" : "PDF path")) + "  ";
+    const ico = document.createElement("span"); ico.className = "hasr-mode-ico"; ico.textContent = "\u21C4";
+    pill.textContent = ""; pill.append(lbl, ico); pill.dataset.mode = mode;
+  }
   hasrHomeRefresh();
 }
 function hasrHomeRefresh() {
@@ -51795,7 +51800,8 @@ function tileRender(body) {
   const t = tile.tile, m = tile.materials, p = tile.price;
   body.append(mudSection("1. المشروع | Project", [grid([["اسم المشروع | Project name", tileTextInput(tile.project, (v) => { tile.project = v; }, 220)]])]));
   body.append(hasrTileIfcPanel(body));
-  const preset = select(TILE_PRESETS, "", { "aria-label": "Tile size preset", style: "width:100%" });
+  const presetMatch = TILE_PRESETS.find((ps) => ps[0] && ps[0] !== "custom" && ps[0] === t.l + "x" + t.w);
+  const preset = select(TILE_PRESETS, presetMatch ? presetMatch[0] : (t.l > 0 && t.w > 0 ? "custom" : ""), { "aria-label": "Tile size preset", style: "width:100%" });
   preset.addEventListener("change", () => {
     if (preset.value && preset.value !== "custom") { const [a, b] = preset.value.split("x").map(Number); t.l = a; t.w = b; tileSave(); tileRender(body); }
   });
@@ -52024,6 +52030,21 @@ async function openTileStudio() {
   // Sign-up delivery: paste a free Web3Forms access key below (web3forms.com sends it
   // to the site owner's email). While it is empty, the gate still runs and remembers
   // the visitor on this device, but no sign-up is delivered anywhere.
+  (function hasrPhoneBar(){
+    var st = document.createElement("style");
+    st.textContent = "@media (max-width:600px){" +
+      "#btn-hasr-mode{width:26px;min-width:26px;height:30px;padding:0;margin-inline:1px;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
+      "#btn-hasr-mode .hasr-mode-lbl{display:none}" +
+      "#btn-hasr-mode .hasr-mode-ico{font-size:14px;font-weight:700;line-height:1}" +
+      "#btn-hasr-theme,#btn-hasr-lang,.langbtn{width:28px;min-width:28px;height:32px;min-height:32px;padding:0;font-size:11.5px;flex:none}" +
+      "#btn-menu{width:30px;min-width:30px}" +
+      "#doc-name{display:none}" +
+      "#btn-mud,body.mud-mobile #btn-tile{font-size:11px;padding:4px 6px;margin-inline:2px;min-height:30px;white-space:nowrap;letter-spacing:-.2px}" +
+    "}" +
+    "@media (max-width:380px){#btn-mud,body.mud-mobile #btn-tile{font-size:10.5px;padding:3px 5px}}"
+      ;
+    document.head.append(st);
+  })();
   var ACCESS_KEY = "e2856cd5-4ac5-4285-9034-d330643ab2f8";
   function saved() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; } }
   if (saved() && saved().email) return;

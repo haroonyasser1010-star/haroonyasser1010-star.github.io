@@ -35375,6 +35375,9 @@ const DEFAULT_PRESETS = [
   { id: "p-mud-wall40", name: "Wall 40 cm / حائط 40 سم", tool: "polylength", subject: "Wall 40", layer: "walls", pencil: "m-plum", width: 4 },
   { id: "p-mud-wall50", name: "Wall 50 cm / حائط 50 سم", tool: "polylength", subject: "Wall 50", layer: "walls", pencil: "m-plum", width: 4 },
   { id: "p-mud-wall60", name: "Wall 60 cm / حائط 60 سم", tool: "polylength", subject: "Wall 60", layer: "walls", pencil: "m-plum", width: 4 },
+  { id: "p-mud-door", name: "Door / باب", tool: "count", subject: "Door", layer: "openings", pencil: "m-cobalt", glyph: "diamond" },
+  { id: "p-mud-window", name: "Window / شباك", tool: "count", subject: "Window", layer: "openings", pencil: "m-viridian", glyph: "circle" },
+  { id: "p-mud-floor", name: "Floor area / أرضية", tool: "area", subject: "Floor", layer: "floors", pencil: "m-viridian", opacity: 0.3 },
   { id: "p-mud-vault", name: "Vault / قبو", tool: "count", subject: "Vault", layer: "vaults", pencil: "m-amber", glyph: "diamond" },
   { id: "p-mud-dome", name: "Dome / قبة", tool: "count", subject: "Dome", layer: "vaults", pencil: "m-redline", glyph: "circle" },
   { id: "p-int-wall", name: "Interior wall, 9 ft", tool: "polylength", subject: "Interior wall", layer: "walls", pencil: "m-cobalt", width: 3, height: 108, assembly: "int-partition" },
@@ -50114,8 +50117,9 @@ function mudIsWallish(g) { return g.layer === "Walls" || /wall|حائط|حيط|�
 function mudRefreshWalls() {
   const plan = mudPlan();
   const any = plan.walls.some(mudIsWallish);
-  const old = new Map(mud.walls.filter((w) => w.key).map((w) => [w.key, w]));
+  const old = new Map(mud.walls.filter((w) => w.key && !String(w.key).startsWith("ifc:")).map((w) => [w.key, w]));
   const manual = mud.walls.filter((w) => !w.key);
+  const ifcRows = mud.walls.filter((w) => String(w.key || "").startsWith("ifc:"));
   const fresh = plan.walls.map((g) => {
     const o = old.get(g.key);
     const len = Math.round(g.len * 100) / 100;
@@ -50123,7 +50127,7 @@ function mudRefreshWalls() {
     const tm = /^\s*(?:wall|حائط)\D*(\d{2,3})\b/i.exec(g.name); const tt = tm && +tm[1] >= 5 && +tm[1] <= 150 ? +tm[1] : mud.defaults.wallT;
     return { key: g.key, name: g.name, on: any ? mudIsWallish(g) : true, len, n: g.n, t: tt, h: mud.defaults.wallH, open: 0 };
   });
-  mud.walls = fresh.concat(manual);
+  mud.walls = fresh.concat(ifcRows, manual);
   return plan;
 }
 
@@ -50354,7 +50358,43 @@ function mudXlsx(s) {
   put(sm, 0, r + 3, T("الخانات الصفراء قابلة للتعديل. غيّر الأسعار أو أي مدخل والحسابات في كل الصفحات تتحدث تلقائيا.", "Yellow cells can be edited. Change the prices or any input and every sheet updates."), S_.note); sm.merges.push("A" + (r + 3) + ":H" + (r + 3));
   put(sm, 0, r + 4, T("تقدير تقريبي من القياسات المُدخلة، راجعه قبل أي طلب شراء أو تسعير نهائي.", "Estimate from the entered measurements. Check it before ordering or final pricing."), S_.note); sm.merges.push("A" + (r + 4) + ":H" + (r + 4));
 
-  const sheets = [sm, ws, vs, ds, as];
+  const OPL = T("الأبواب والشبابيك", "Doors and windows");
+  const os_ = sheet(OPL, MUDX.clay);
+  os_.widths = [34, 12, 14, 10, 12, 12, 14, 14];
+  banner(os_, 8, "حصر الأبواب والشبابيك | Doors and windows", sub);
+  ["النوع\nType", "الفئة\nKind", "المصدر\nSource", "العدد\nCount", "العرض م\nWidth", "الارتفاع م\nHeight", "م² للواحد\nArea each", "المساحة الكلية م²\nTotal area"].forEach((h, i) => put(os_, i, 6, h, S_.hdr));
+  os_.heights[6] = 34;
+  const opRows = (s.openings || []).filter((x) => x.on);
+  opRows.forEach((x, i) => {
+    const r = 7 + i, n = x.src === "ifc" ? x.n : (x.cnt || 0);
+    put(os_, 0, r, String(x.name || ""), S_.inT);
+    put(os_, 1, r, x.kind === "door" ? T("باب", "Door") : T("شباك", "Window"), S_.txt);
+    put(os_, 2, r, x.src === "ifc" ? "IFC" : T("المخطط", "Plan"), S_.txt);
+    put(os_, 3, r, n, S_.n0);
+    put(os_, 4, r, x.w, S_.in2); put(os_, 5, r, x.h, S_.in2);
+    put(os_, 6, r, x.w * x.h, S_.n2, "E" + r + "*F" + r);
+    put(os_, 7, r, n * x.w * x.h, S_.n2, "D" + r + "*G" + r);
+  });
+  const oFirst = 7, oLast = 6 + opRows.length;
+  let oR = oLast + 2;
+  const oSum = (k) => opRows.filter((x) => x.kind === k).reduce((a, x) => a + (x.src === "ifc" ? x.n : (x.cnt || 0)), 0);
+  const oAr = (k) => opRows.filter((x) => x.kind === k).reduce((a, x) => a + (x.src === "ifc" ? x.n : (x.cnt || 0)) * x.w * x.h, 0);
+  for (const [lbl, k, lbl2] of [["الأبواب | Doors", "door", "door"], ["الشبابيك | Windows", "window", "window"]]) {
+    put(os_, 0, oR, lbl, S_.tT);
+    for (let c = 1; c < 8; c++) put(os_, c, oR, "", S_.tT);
+    const kw = k === "door" ? T("باب", "Door") : T("شباك", "Window");
+    const rng = (col) => A(col, oFirst, 1) + ":" + A(col, oLast, 1);
+    put(os_, 3, oR, oSum(k), S_.t0, opRows.length ? "SUMIF(" + rng(1) + ',"' + kw + '",' + rng(3) + ")" : null);
+    put(os_, 7, oR, oAr(k), S_.t2, opRows.length ? "SUMIF(" + rng(1) + ',"' + kw + '",' + rng(7) + ")" : null);
+    oR++;
+  }
+  put(os_, 0, oR, "الإجمالي | Total", S_.gT);
+  for (let c = 1; c < 8; c++) put(os_, c, oR, "", S_.gT);
+  put(os_, 3, oR, oSum("door") + oSum("window"), S_.g0, A(3, oR - 2) + "+" + A(3, oR - 1));
+  put(os_, 7, oR, oAr("door") + oAr("window"), S_.g2, A(7, oR - 2) + "+" + A(7, oR - 1));
+  put(os_, 0, oR + 2, T("المصدر IFC معناه مقروء من الملف، المخطط معناه معدود بالضغط على المخطط والمقاس مكتوب مع النوع. الخانات الصفراء قابلة للتعديل.", "Source IFC means read from the file. Plan means counted by clicking on the plan, with the size entered for the type. Yellow cells can be edited."), S_.note);
+  os_.merges.push("A" + (oR + 2) + ":H" + (oR + 2)); os_.heights[oR + 2] = 34;
+  const sheets = opRows.length ? [sm, ws, vs, ds, os_, as] : [sm, ws, vs, ds, as];
   // ---- package
   function sheetXml(sh) {
     const rows = new Map();
@@ -50411,6 +50451,8 @@ async function mudLoad() {
     for (const k of ["brick", "mortar", "defaults", "price"]) Object.assign(d[k], saved[k] || {});
     d.project = String(saved.project || ""); d.lang = HASR_AR ? "ar" : "en";
     for (const k of ["walls", "vaults", "domes"]) d[k] = Array.isArray(saved[k]) ? saved[k] : [];
+    if (saved.ifc && typeof saved.ifc === "object") d.ifc = saved.ifc;
+    d.openings = Array.isArray(saved.openings) ? saved.openings : [];
     mud = d;
   }
 }
@@ -50427,6 +50469,7 @@ function mudTextInput(val, onSet, w) {
 let mudResultBox = null;
 function mudRecalc() {
   if (!mudResultBox) return;
+  hasrOpenRecalc();
   const t = mudTotals(mud);
   clear(mudResultBox);
   const cell = (l, v) => el("div", { cls: "mud-kpi" }, [el("div", { cls: "mud-kv", text: v }), el("div", { cls: "mud-kl", text: l })]);
@@ -50467,7 +50510,7 @@ function mudRender(body) {
   const wallRows = mud.walls.map((w, i) => {
     const on = el("input", { type: "checkbox", checked: w.on, "aria-label": "Include" });
     on.addEventListener("change", () => { w.on = on.checked; mudSave(); mudRecalc(); });
-    const del = w.key ? el("span", { cls: "mud-tag", text: w.n + (HASR_AR ? " قياس" : " meas") }) : el("button", { type: "button", cls: "btn ghost", text: HASR_AR ? "حذف" : "Delete", on: { click: () => { mud.walls.splice(i, 1); mudRender(body); } } });
+    const del = w.key ? el("span", { cls: "mud-tag", text: w.n + (String(w.key).startsWith("ifc:") ? (HASR_AR ? " حائط IFC" : " IFC walls") : (HASR_AR ? " قياس" : " meas")) }) : el("button", { type: "button", cls: "btn ghost", text: HASR_AR ? "حذف" : "Delete", on: { click: () => { mud.walls.splice(i, 1); mudRender(body); } } });
     const out = el("td", { id: "mud-w" + i, cls: "mud-out" });
     mudRowResults.push(["mud-w" + i, () => { const r = mudWall(mud, w); return mudFmt(r.bricks) + (HASR_AR ? " طوبة | " : " bricks | ") + mudFmt(r.cementKg) + (HASR_AR ? " كجم" : " kg"); }]);
     return el("tr", null, [el("td", null, [on]), el("td", null, [mudTextInput(w.name, (v) => { w.name = v; }, 120)]), el("td", null, [mudNumInput(w.len, (v) => { w.len = v; })]),
@@ -50475,9 +50518,10 @@ function mudRender(body) {
   });
   const addWall = el("button", { type: "button", cls: "btn", text: "+ حائط يدوي | Add wall", on: { click: () => { mud.walls.push({ key: "", name: HASR_AR ? "حائط" : "Wall", on: true, len: 0, t: d.wallT, h: d.wallH, open: 0, n: 0 }); mudRender(body); } } });
   const refresh = el("button", { type: "button", cls: "btn", text: "تحديث من المخطط | Refresh from plan", on: { click: () => mudRender(body) } });
-  body.append(mudSection("4. الحوائط (من المخطط) | Walls measured on the plan", [
+  body.append(mudSection("4. الحوائط (من المخطط أو من IFC) | Walls (from the plan or an IFC)", [
+    hasrIfcPanel(body),
     el("div", { cls: "mud-grid" }, [row(["سمك الحائط الافتراضي سم | Default thickness cm", mudNumInput(d.wallT, (v) => { d.wallT = v; })]), row(["ارتفاع الحائط الافتراضي م | Default height m", mudNumInput(d.wallH, (v) => { d.wallH = v; })])]),
-    el("p", { cls: "help", text: plan.walls.length
+    el("p", { cls: "help", text: (plan.walls.length || mud.walls.some((w) => String(w.key || "").startsWith("ifc:")))
       ? (HASR_AR ? "الأطوال مأخوذة من قياساتك على المخطط (الأداة: حائط / Wall بالسمك المطلوب 25 إلى 60 سم، أو أي قياس طول). السمك يؤخذ من نوع الحائط. الحائط الذي لا تريده اشطبه من المربع. عدّل السمك والارتفاع والفتحات (أبواب وشبابيك م²) لكل بند."
         : "Lengths come from your measurements on the plan (the Wall tool at the needed thickness, 25 to 60 cm, or any length measurement). Thickness comes from the wall type. Untick a wall you do not want. Edit thickness, height and openings (doors and windows, m²) per item.")
       : (HASR_AR ? "لا توجد قياسات بعد. افتح الـPDF، عاير السكيل (Calibrate)، ثم استخدم أداة Wall / حائط من Tool chest ومرّ على الحوائط. أو أضف حائط يدوي."
@@ -50486,6 +50530,7 @@ function mudRender(body) {
     mudTable(["", "البند | Item", "الطول م | Length m", "السمك سم | Thick cm", "الارتفاع م | Height m", "فتحات م² | Openings m²", "الناتج | Result", ""], wallRows),
     el("div", { cls: "mud-actions" }, [refresh, addWall]),
   ]));
+  body.append(hasrOpeningsSection(body), hasrFloorsSection());
   // vaults
   const vRows = mud.vaults.map((v, i) => {
     mudRowResults.push(["mud-v" + i, () => { const r = mudVault(mud, v); return mudFmt(r.bricks) + (HASR_AR ? " طوبة | " : " bricks | ") + mudFmt(r.cementKg) + (HASR_AR ? " كجم" : " kg"); }]);
@@ -50494,7 +50539,7 @@ function mudRender(body) {
       el("td", null, [el("button", { type: "button", cls: "btn ghost", text: HASR_AR ? "حذف" : "Delete", on: { click: () => { mud.vaults.splice(i, 1); mudRender(body); } } })])]);
   });
   const addVault = (n) => { mud.vaults.push({ name: (HASR_AR ? "قبو " : "Vault ") + (mud.vaults.length + 1), n: n || 1, r: 1.5, len: 4, t: d.shellT }); mudRender(body); };
-  body.append(mudSection("5. القبوات | Vaults", [
+  body.append(mudSection("7. القبوات | Vaults", [
     el("p", { cls: "help", text: (HASR_AR ? "لكل قبو (أو مجموعة قبوات متشابهة): العدد، نصف القطر الداخلي، الطول." : "For each vault (or a group of identical vaults): count, inner radius, length.")
       + (plan.vaults ? (HASR_AR ? " على المخطط عدّيت " + plan.vaults + " قبو بأداة Vault / قبو." : " You counted " + plan.vaults + " vaults on the plan with the Vault tool.") : (HASR_AR ? " ممكن تعد القبوات على المخطط بأداة Vault / قبو." : " You can count vaults on the plan with the Vault tool.")) }),
     mudTable(["البند | Item", "العدد | Count", "نصف القطر م | Radius m", "الطول م | Length m", "السمك سم | Thick cm", "الناتج | Result", ""], vRows),
@@ -50508,7 +50553,7 @@ function mudRender(body) {
       el("td", null, [el("button", { type: "button", cls: "btn ghost", text: HASR_AR ? "حذف" : "Delete", on: { click: () => { mud.domes.splice(i, 1); mudRender(body); } } })])]);
   });
   const addDome = (n) => { mud.domes.push({ name: (HASR_AR ? "قبة " : "Dome ") + (mud.domes.length + 1), n: n || 1, d: 3, h: 1.5, t: d.shellT }); mudRender(body); };
-  body.append(mudSection("6. القباب | Domes", [
+  body.append(mudSection("8. القباب | Domes", [
     el("p", { cls: "help", text: (HASR_AR ? "لكل قبة (أو مجموعة): العدد، القطر الداخلي، الارتفاع. نصف كرة كاملة = الارتفاع نصف القطر." : "For each dome (or a group): count, inner diameter, rise. A full hemisphere means the rise equals the radius.")
       + (plan.domes ? (HASR_AR ? " على المخطط عدّيت " + plan.domes + " قبة بأداة Dome / قبة." : " You counted " + plan.domes + " domes on the plan with the Dome tool.") : (HASR_AR ? " ممكن تعد القباب على المخطط بأداة Dome / قبة." : " You can count domes on the plan with the Dome tool.")) }),
     mudTable(["البند | Item", "العدد | Count", "القطر م | Diameter m", "الارتفاع م | Rise m", "السمك سم | Thick cm", "الناتج | Result", ""], dRows),
@@ -50516,11 +50561,12 @@ function mudRender(body) {
       plan.domes ? el("button", { type: "button", cls: "btn", text: HASR_AR ? "+ قبة بعدد " + plan.domes + " من المخطط" : "+ Add " + plan.domes + " domes from the plan", on: { click: () => addDome(plan.domes) } }) : null]),
   ]));
   mudResultBox = el("div", { cls: "mud-kpis", id: "mud-kpis" });
-  body.append(mudSection("7. النتيجة الكلية | Total", [mudResultBox]));
+  body.append(mudSection("9. النتيجة الكلية | Total", [mudResultBox]));
   mudRecalc();
+  hasrOpenRecalc();
 }
 async function mudExport() {
-  if (!mud.walls.some((w) => w.on) && !mud.vaults.length && !mud.domes.length) { toast(HASR_AR ? "أضف حوائط أو قبوات أو قباب الأول." : "Add walls, vaults or domes first."); return true; }
+  if (!mud.walls.some((w) => w.on) && !mud.vaults.length && !mud.domes.length && !(mud.openings || []).some((o) => o.on)) { toast(HASR_AR ? "أضف حوائط أو قبوات أو قباب أو أبواب وشبابيك الأول." : "Add walls, vaults, domes, doors or windows first."); return true; }
   const out = mudXlsx(mud);
   const name = ((mud.project || "takeoff").replace(/[\\/:*?"<>|]+/g, " ").trim() || "takeoff") + " - Hasr.xlsx";
   const ok = await saveFile(name, out.bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel");
@@ -50540,6 +50586,911 @@ async function openMudStudio() {
   openDialog({ title: HASR_AR ? "حصر" : "Hasr", icon: "estimate", wide: true, cls: "mud-dialog", body,
     actions: [{ label: "إغلاق | Close" }, { label: "تصدير إكسل | Export Excel", primary: true, id: "mud-export", onClick: mudExport }] });
 }
+// ---- IFC upload (web-ifc, MPL-2.0, runs in the browser; nothing is uploaded anywhere)
+let hasrIfcApi = null, hasrIfcMod = null;
+async function hasrIfcLoadEngine() {
+  if (hasrIfcApi) return;
+  const url = new URL("ifc/web-ifc-api.js", location.href).href;
+  hasrIfcMod = await import(url);
+  const api = new hasrIfcMod.IfcAPI();
+  api.SetWasmPath(new URL("ifc/", location.href).href, true);
+  await api.Init(undefined, true);
+  hasrIfcApi = api;
+}
+// Hasr IFC wall reader. Uses web-ifc (MPL-2.0) for parsing and geometry.
+// Input: an initialised IfcAPI, the WebIFC namespace, the file bytes.
+// Output: groups of walls ready for the Hasr wall table, plus a report of what was and was not readable.
+async function hasrReadIfcWalls(api, WebIFC, bytes) {
+  const modelID = api.OpenModel(bytes, { COORDINATE_TO_ORIGIN: false });
+  const out = { schema: "", unit: 1, walls: [], skipped: { curtain: 0, nogeom: 0 }, errors: [] };
+  try {
+    out.schema = api.GetModelSchema(modelID);
+    const val = (x) => (x && typeof x === "object" && "value" in x ? x.value : x);
+    const arr = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
+
+    // ---- project length unit -> metres (used for quantities and layer thicknesses; geometry is scaled by web-ifc)
+    let unit = 1, volUnit = 0;
+    try {
+      const pid = api.GetLineIDsWithType(modelID, WebIFC.IFCPROJECT).get(0);
+      const proj = api.GetLine(modelID, pid, false);
+      const ua = api.GetLine(modelID, proj.UnitsInContext.value, false);
+      for (const ref of arr(ua.Units)) {
+        const u = api.GetLine(modelID, ref.value, false);
+        if (val(u.UnitType) === "VOLUMEUNIT") { const pv = { MILLI: 1e-3, CENTI: 1e-2, DECI: 1e-1, KILO: 1e3 }[val(u.Prefix)] || 1; if (u.Name && val(u.Name) === "CUBIC_METRE") volUnit = pv ** 3; continue; }
+        if (val(u.UnitType) !== "LENGTHUNIT") continue;
+        const pre = { MILLI: 1e-3, CENTI: 1e-2, DECI: 1e-1, KILO: 1e3 }[val(u.Prefix)] || 1;
+        if (u.Name && val(u.Name) === "METRE") unit = pre;
+        else if (u.ConversionFactor) {
+          const cf = api.GetLine(modelID, u.ConversionFactor.value, false);
+          const base = api.GetLine(modelID, cf.UnitComponent.value, false);
+          const bpre = { MILLI: 1e-3, CENTI: 1e-2, DECI: 1e-1, KILO: 1e3 }[val(base.Prefix)] || 1;
+          unit = val(cf.ValueComponent) * bpre;
+        }
+      }
+    } catch (e) { out.errors.push("unit: " + e.message); }
+    out.unit = unit; out.volUnit = volUnit || unit ** 3;
+
+    // ---- wall ids
+    const ids = [];
+    for (const t of [WebIFC.IFCWALL, WebIFC.IFCWALLSTANDARDCASE, WebIFC.IFCWALLELEMENTEDCASE]) {
+      try { const v = api.GetLineIDsWithType(modelID, t, false); for (let i = 0; i < v.size(); i++) if (!ids.includes(v.get(i))) ids.push(v.get(i)); } catch (e) { /* type not in this schema */ }
+    }
+    try { out.skipped.curtain = api.GetLineIDsWithType(modelID, WebIFC.IFCCURTAINWALL, false).size(); } catch (e) {}
+
+    // ---- geometry per wall
+    const geo = new Map();
+    const sample = ids.slice();
+    api.StreamMeshes(modelID, sample, (mesh) => {
+      const gs = mesh.geometries;
+      const tris = [];
+      for (let i = 0; i < gs.size(); i++) {
+        const pg = gs.get(i);
+        if (pg.geomType !== undefined && pg.geomType !== 0) continue;
+        const g = api.GetGeometry(modelID, pg.geometryExpressID);
+        const vd = api.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize());
+        const ix = api.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize());
+        const m = pg.flatTransformation;
+        // web-ifc hands back Y-up coordinates (x, up, -y); turn them back into IFC's Z-up so plan = (x, y) and height = z.
+        const P = (k) => { const x = vd[k * 6], y = vd[k * 6 + 1], z = vd[k * 6 + 2]; const a = m[0] * x + m[4] * y + m[8] * z + m[12], b = m[1] * x + m[5] * y + m[9] * z + m[13], c = m[2] * x + m[6] * y + m[10] * z + m[14]; return [a, -c, b]; };
+        for (let k = 0; k < ix.length; k += 3) tris.push([P(ix[k]), P(ix[k + 1]), P(ix[k + 2])]);
+        g.delete();
+      }
+      if (tris.length) geo.set(mesh.expressID, tris);
+      if (mesh.delete) mesh.delete();
+    }, true);
+
+    const measure = (tris) => {
+      let ox = tris[0][0][0], oy = tris[0][0][1], oz = tris[0][0][2];
+      let vol = 0, up = 0, down = 0, zmin = Infinity, zmax = -Infinity;
+      const pts = [];
+      for (const [a, b, c] of tris) {
+        const ax = a[0] - ox, ay = a[1] - oy, az = a[2] - oz, bx = b[0] - ox, by = b[1] - oy, bz = b[2] - oz, cx = c[0] - ox, cy = c[1] - oy, cz = c[2] - oz;
+        vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+        const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); // 2 * projected signed area
+        const nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay), ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+        const len = Math.hypot(nx, ny, nz);
+        if (len > 1e-12) { if (nz / len > 0.99) up += Math.abs(nz) / 2; else if (nz / len < -0.99) down += Math.abs(nz) / 2; }
+        for (const p of [a, b, c]) { pts.push(p[0] - ox, p[1] - oy); if (p[2] < zmin) zmin = p[2]; if (p[2] > zmax) zmax = p[2]; }
+      }
+      // smallest rotated rectangle in plan
+      let best = null;
+      const rect = (ang) => {
+        const co = Math.cos(ang), si = Math.sin(ang);
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (let i = 0; i < pts.length; i += 2) { const u = pts[i] * co + pts[i + 1] * si, v = -pts[i] * si + pts[i + 1] * co; if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < b0) b0 = v; if (v > b1) b1 = v; }
+        return { ang, du: a1 - a0, dv: b1 - b0, area: (a1 - a0) * (b1 - b0) };
+      };
+      for (let d = 0; d < 90; d += 0.5) { const r = rect(d * Math.PI / 180); if (!best || r.area < best.area) best = r; }
+      for (let d = -0.5; d <= 0.5; d += 0.05) { const r = rect(best.ang + d * Math.PI / 180); if (r.area < best.area) best = r; }
+      // plan footprint: rasterise every triangle into the wall's own rectangle and count the covered cells
+      const co = Math.cos(best.ang), si = Math.sin(best.ang);
+      const uv = (x, y) => [x * co + y * si, -x * si + y * co];
+      let u0 = Infinity, v0 = Infinity;
+      for (let i = 0; i < pts.length; i += 2) { const q = uv(pts[i], pts[i + 1]); if (q[0] < u0) u0 = q[0]; if (q[1] < v0) v0 = q[1]; }
+      const nu = Math.max(12, Math.min(1500, Math.ceil(best.du / 0.05))), nv = Math.max(12, Math.min(1500, Math.ceil(best.dv / 0.05)));
+      const nuC = Math.max(nu, Math.min(1500, Math.ceil(best.du / Math.max(0.005, best.dv / 12)))) , nvC = Math.max(12, Math.min(1500, Math.ceil(best.dv / Math.max(0.005, best.du / 1500))));
+      const cu = best.du / nuC, cv = best.dv / nvC;
+      const grid = new Uint8Array(nuC * nvC);
+      for (const [a, b, c] of tris) {
+        const A = uv(a[0] - ox, a[1] - oy), B = uv(b[0] - ox, b[1] - oy), C = uv(c[0] - ox, c[1] - oy);
+        const d = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]);
+        if (Math.abs(d) < 1e-12) continue;
+        const i0 = Math.max(0, Math.floor((Math.min(A[0], B[0], C[0]) - u0) / cu)), i1 = Math.min(nuC - 1, Math.floor((Math.max(A[0], B[0], C[0]) - u0) / cu));
+        const j0 = Math.max(0, Math.floor((Math.min(A[1], B[1], C[1]) - v0) / cv)), j1 = Math.min(nvC - 1, Math.floor((Math.max(A[1], B[1], C[1]) - v0) / cv));
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+          const px = u0 + (i + 0.5) * cu, py = v0 + (j + 0.5) * cv;
+          const l1 = ((B[1] - C[1]) * (px - C[0]) + (C[0] - B[0]) * (py - C[1])) / d, l2 = ((C[1] - A[1]) * (px - C[0]) + (A[0] - C[0]) * (py - C[1])) / d, l3 = 1 - l1 - l2;
+          if (l1 >= 0 && l2 >= 0 && l3 >= 0) grid[i * nvC + j] = 1;
+        }
+      }
+      let cov = 0; for (let i = 0; i < grid.length; i++) cov += grid[i];
+      const foot = cov / grid.length * best.du * best.dv;
+      // straight wall: every covered column across the wall spans (nearly) the full thickness. Curved or angled walls fail this.
+      let cols = 0, good = 0;
+      for (let i = 0; i < nuC; i++) { let lo = -1, hi = -1; for (let j = 0; j < nvC; j++) if (grid[i * nvC + j]) { if (lo < 0) lo = j; hi = j; } if (lo >= 0) { cols++; if ((hi - lo + 1) >= 0.85 * nvC) good++; } }
+      const straight = cols > 0 && good / cols >= 0.95;
+      return { vol: Math.abs(vol), foot, straight, L: Math.max(best.du, best.dv), T: Math.min(best.du, best.dv), H: zmax - zmin, zmin };
+    };
+
+    // ---- per wall facts
+    for (const id of ids) {
+      const line = api.GetLine(modelID, id, false);
+      const name = String(val(line.Name) || "");
+      const w = { id, gid: val(line.GlobalId) || "", name, type: "", typeName: "", ifcClass: api.GetNameFromTypeCode(line.type), openings: 0, qto: {}, layers: [], mats: [] };
+      const tris = geo.get(id);
+      if (!tris) { out.skipped.nogeom++; continue; }
+      const m = measure(tris);
+      Object.assign(w, { vol: m.vol, foot: m.foot, straight: m.straight, L: m.L, T: m.T, H: m.H });
+      try { const inv = api.GetLine(modelID, id, false, true, "HasOpenings"); w.openings = arr(inv.HasOpenings).length; } catch (e) {}
+      try {
+        const types = await api.properties.getTypeProperties(modelID, id, false);
+        if (types && types[0]) w.typeName = String(val(types[0].Name) || "");
+      } catch (e) {}
+      try {
+        const dv = api.GetLine(modelID, id, false, true, "IsDefinedBy");
+        const rels = arr(dv.IsDefinedBy);
+        const typed = api.GetLine(modelID, id, false, true, "IsTypedBy");
+        for (const r of rels) {
+          const rel = api.GetLine(modelID, r.value, false);
+          if (!rel.RelatingPropertyDefinition) continue;
+          const def = api.GetLine(modelID, rel.RelatingPropertyDefinition.value, false);
+          if (!def.Quantities) continue;
+          for (const qr of arr(def.Quantities)) {
+            const q = api.GetLine(modelID, qr.value, false);
+            const k = String(val(q.Name) || "");
+            const v = q.LengthValue ? val(q.LengthValue) : q.AreaValue ? val(q.AreaValue) : q.VolumeValue ? val(q.VolumeValue) : undefined;
+            if (typeof v === "number") w.qto[k] = v;
+          }
+        }
+      } catch (e) {}
+      try {
+        // material layers: on the wall itself, else on its type
+        const layersOf = (ownerId) => {
+          const res = [];
+          const as = api.GetLine(modelID, ownerId, false, true, "HasAssociations");
+          for (const r of arr(as.HasAssociations)) {
+            const rel = api.GetLine(modelID, r.value, false);
+            if (!rel.RelatingMaterial) continue;
+            let mt = api.GetLine(modelID, rel.RelatingMaterial.value, false);
+            if (mt.ForLayerSet) mt = api.GetLine(modelID, mt.ForLayerSet.value, false);
+            if (mt.MaterialLayers) for (const lr of arr(mt.MaterialLayers)) {
+              const ly = api.GetLine(modelID, lr.value, false);
+              const th = val(ly.LayerThickness);
+              let mn = "";
+              if (ly.Material) { const mm = api.GetLine(modelID, ly.Material.value, false); mn = String(val(mm.Name) || ""); }
+              if (typeof th === "number" && th > 0) res.push({ t: th * unit, mat: mn });
+            }
+          }
+          return res;
+        };
+        w.layers = layersOf(id);
+        if (!w.layers.length) {
+          const ty = api.GetLine(modelID, id, false, true, "IsTypedBy");
+          for (const r of arr(ty.IsTypedBy)) {
+            const rel = api.GetLine(modelID, r.value, false);
+            if (rel.RelatingType) w.layers = layersOf(rel.RelatingType.value);
+          }
+          if (!w.layers.length) { // IFC2x3: IsDefinedBy holds IfcRelDefinesByType
+            const dv = api.GetLine(modelID, id, false, true, "IsDefinedBy");
+            for (const r of arr(dv.IsDefinedBy)) { const rel = api.GetLine(modelID, r.value, false); if (rel.RelatingType) w.layers = layersOf(rel.RelatingType.value); }
+          }
+        }
+      } catch (e) { out.errors.push("layers: " + e.message); }
+      out.walls.push(w);
+    }
+  } finally { api.CloseModel(modelID); }
+  return out;
+}
+
+// Turn the raw walls into Hasr rows (grouped) and a report. Lengths in metres, thickness in cm.
+function hasrIfcRows(raw, defaultT) {
+  const rep = { walls: raw.walls.length, straight: 0, irregular: 0, thickSrc: { qto: 0, layers: 0, geometry: 0, none: 0 }, thickMismatch: 0, withOpenings: 0, openingsM2: 0, multiLayer: 0,
+    qtoCount: 0, qtoVolIfc: 0, qtoVolGeo: 0, qtoWorst: 0, totalVol: 0, totalNetArea: 0, concrete: 0, skipped: raw.skipped, unit: raw.unit, schema: raw.schema, flags: [] };
+  const groups = new Map();
+  for (const w of raw.walls) {
+    const straight = w.straight;
+    let t = 0, src = "none";
+    const qW = w.qto.Width !== undefined ? w.qto.Width * raw.unit : 0;
+    const lay = w.layers.reduce((a, l) => a + l.t, 0);
+    if (qW > 0.01) { t = qW; src = "qto"; }
+    else if (lay > 0.01) { t = lay; src = "layers"; }
+    else if (straight && w.T > 0.01) { t = w.T; src = "geometry"; }
+    else { t = defaultT / 100; src = "none"; }
+    if (src !== "geometry" && straight && Math.abs(t - w.T) / w.T > 0.08) { w.mismatch = true; rep.thickMismatch++; }
+    rep.thickSrc[src]++;
+    w.t = t; w.src = src;
+    if (w.layers.length > 1) rep.multiLayer++;
+    if (!straight) rep.irregular++; else rep.straight++;
+    // effective length: straight = long side of the rectangle, otherwise footprint / thickness (centre-line length of a curved or angled wall)
+    const len = straight ? w.L : w.foot / t;
+    const netArea = w.vol / t;
+    let h, open;
+    if (w.openings > 0) { h = w.H; open = Math.max(0, len * w.H - netArea); rep.withOpenings++; rep.openingsM2 += open; }
+    else { h = netArea / len; open = 0; }
+    w.len = len; w.h = h; w.open = open; w.netArea = netArea;
+    rep.totalVol += w.vol; rep.totalNetArea += netArea;
+    const qv = w.qto.NetVolume !== undefined ? w.qto.NetVolume : w.qto.GrossVolume;
+    if (qv !== undefined && qv > 0) { rep.qtoCount++;  rep.qtoVolGeo += w.vol; rep.qtoWorst = Math.max(rep.qtoWorst, Math.abs(qv * raw.volUnit - w.vol) / (qv * raw.volUnit)); }
+    const matName = (w.layers.map((l) => l.mat).filter(Boolean)[0]) || "";
+    if (/concrete|خرسان|beton/i.test(w.name + " " + w.typeName + " " + matName)) rep.concrete++;
+    let base = (w.typeName || w.name).replace(/:\d+$/, "").trim() || "Wall";
+    if (!w.typeName) base = base.replace(/:\d+$/, "");
+    const key = "ifc:" + base + "|" + Math.round(t * 1000);
+    if (!groups.has(key)) groups.set(key, { key, name: base, n: 0, len: 0, gross: 0, open: 0, volT: 0, t, src: new Set(), irregular: 0, mismatch: 0 });
+    const g = groups.get(key);
+    g.n++; g.len += len; g.gross += len * h; g.open += open; g.src.add(src); if (!straight) g.irregular++; if (w.mismatch) g.mismatch++;
+  }
+  const rows = [];
+  for (const g of groups.values()) {
+    const len2 = Math.round(g.len * 100) / 100, open2 = Math.round(g.open * 100) / 100;
+    rows.push({ key: g.key, name: g.name, n: g.n, on: true, len: len2, t: Math.round(g.t * 1000) / 10, h: len2 > 0 ? Math.round((g.gross - g.open + open2) / len2 * 10000) / 10000 : 0, open: open2, ifc: { src: Array.from(g.src), irregular: g.irregular, mismatch: g.mismatch } });
+  }
+  rep.qtoVolIfc = raw.walls.reduce((a, w) => { const qv = w.qto.NetVolume !== undefined ? w.qto.NetVolume : w.qto.GrossVolume; return a + (qv !== undefined && qv > 0 ? qv * raw.volUnit : 0); }, 0);
+  return { rows, rep };
+}
+
+function hasrIfcText(rep, fileName) {
+  // Plain-language report of what was read and what was not. Returns [{ok:boolean|null, text}]
+  const A = HASR_AR, f = (v, d) => mudFmt(v, d == null ? 2 : d), L = [];
+  L.push({ ok: true, text: A ? "الأرقام مأخوذة من الشكل ثلاثي الأبعاد للحوائط داخل ملف IFC نفسه (الحجم الصافي بعد قص الفتحات)، مش من قياس يدوي."
+    : "The numbers come from the 3D shape of the walls inside the IFC file itself (net volume after the openings are cut out), not from hand measuring." });
+  L.push({ ok: true, text: (A ? "الإجمالي من الملف: " : "Total from the file: ") + f(rep.totalVol) + (A ? " م³ بناء صافي، " : " m³ of net wall, ") + f(rep.totalNetArea) + (A ? " م² مساحة صافية." : " m² net wall area.") });
+  if (rep.withOpenings) L.push({ ok: true, text: A ? rep.withOpenings + " حائط فيه فتحات (أبواب أو شبابيك) اتخصمت، إجمالي " + f(rep.openingsM2) + " م². الخصم من قص الفتحات الموجود في الملف."
+    : rep.withOpenings + (rep.withOpenings === 1 ? " wall has" : " walls have") + " openings (doors or windows), deducted: " + f(rep.openingsM2) + " m² in total. The deduction comes from the cut-outs stored in the file." });
+  else L.push({ ok: null, text: A ? "مفيش حوائط فيها فتحات متعرّفة في الملف، فمفيش خصم. لو الأبواب والشبابيك مرسومة بس مش قاصّة الحائط في الموديل، هتتحسب كحائط كامل."
+    : "No walls in this file have defined openings, so nothing was deducted. Doors or windows that sit in the model without cutting the wall are counted as solid wall." });
+  if (rep.irregular) L.push({ ok: false, text: A ? rep.irregular + " حائط مش مستقيم (منحني أو بزاوية أو شكل غير منتظم). الطول اتحسب من مساحة القاعدة ÷ السمك، راجعه."
+    : rep.irregular + (rep.irregular === 1 ? " wall is" : " walls are") + " not straight (curved, angled or irregular). Its length is footprint area ÷ thickness; the brick volume is not affected, but check it." });
+  const ts = rep.thickSrc;
+  const tp = [];
+  if (ts.qto) tp.push(ts.qto + (A ? " من كميات IFC" : " from IFC quantities"));
+  if (ts.layers) tp.push(ts.layers + (A ? " من طبقات الخامة" : " from material layers"));
+  if (ts.geometry) tp.push(ts.geometry + (A ? " من الشكل الهندسي" : " from the shape"));
+  L.push({ ok: !ts.none, text: (A ? "السمك: " : "Thickness: ") + tp.join(A ? "، " : ", ") + (ts.none ? (A ? (tp.length ? "، و" : "") + ts.none + " حائط السمك مش مقروء فاتحط الافتراضي. عدّله، حجم الطوب مش بيتأثر." : (tp.length ? ", and " : "") + ts.none + (ts.none === 1 ? " wall" : " walls") + " had no readable thickness, so the default was used. Edit it, the brick volume does not depend on it.") : "") });
+  if (rep.thickMismatch) L.push({ ok: false, text: A ? rep.thickMismatch + " حائط سمكه المكتوب مختلف عن سمك الشكل الهندسي. اتاخد السمك المكتوب." : rep.thickMismatch + (rep.thickMismatch === 1 ? " wall states" : " walls state") + " a thickness that differs from its 3D shape. The stated thickness was used." });
+  if (rep.multiLayer) L.push({ ok: false, text: A ? rep.multiLayer + " حائط متعدد الطبقات: السمك هو مجموع كل الطبقات (بياض وعزل وغيره). عدّل السمك للطبقة المبنية بس."
+    : rep.multiLayer + (rep.multiLayer === 1 ? " wall has" : " walls have") + " several layers: the thickness is the sum of all layers (plaster, insulation and so on). Set it to the masonry layer only." });
+  if (rep.concrete) L.push({ ok: false, text: A ? rep.concrete + " حائط اسمه أو خامته خرسانة. الأداة بتحسبه طوب، فشيل علامته لو مش بناء." : rep.concrete + (rep.concrete === 1 ? " wall is" : " walls are") + " named or made of concrete. The tool counts bricks for them, so untick any that are not masonry." });
+  if (rep.qtoCount) L.push({ ok: rep.qtoWorst < 0.02, text: A ? "مطابقة مع كميات IFC المخزنة: " + rep.qtoCount + " حائط عندهم حجم صافي مكتوب في الملف (" + f(rep.qtoVolIfc) + " م³) مقابل " + f(rep.qtoVolGeo) + " م³ من الشكل. أكبر فرق في حائط واحد " + f(rep.qtoWorst * 100, 1) + "%."
+    : "Cross-check with the quantities stored in the IFC: " + rep.qtoCount + (rep.qtoCount === 1 ? " wall carries" : " walls carry") + " a net volume in the file (" + f(rep.qtoVolIfc) + " m³) against " + f(rep.qtoVolGeo) + " m³ from the shape. Worst single wall: " + f(rep.qtoWorst * 100, 1) + "%." });
+  else L.push({ ok: null, text: A ? "مفيش حوائط عندها كميات IFC مكتوبة، فمفيش مطابقة. في ريفيت فعّل Export base quantities عند التصدير." : "No wall carries stored IFC quantities, so there is no cross-check. In Revit, tick Export base quantities when exporting." });
+  if (rep.skipped.curtain) L.push({ ok: false, text: A ? rep.skipped.curtain + " حائط ستارة (Curtain wall) متحسبوش." : rep.skipped.curtain + " curtain wall(s) were not counted." });
+  if (rep.skipped.nogeom) L.push({ ok: false, text: A ? rep.skipped.nogeom + " حائط من غير شكل هندسي اتجاهل." : rep.skipped.nogeom + " wall(s) had no 3D shape and were ignored." });
+  return L;
+}
+(function hasrIfcCss() {
+  const s = document.createElement("style");
+  s.textContent = ".mud-ifc{margin:0 0 12px;padding:10px 12px;border:1px dashed var(--accent);border-radius:8px;background:var(--field)}" +
+    ".mud-ifc-status{font-size:12px;color:var(--muted);min-height:0;margin-top:6px}.mud-ifc-status:empty{display:none}.mud-ifc-status.bad{color:var(--bad);font-weight:600}" +
+    ".mud-ifc-head{margin:8px 0 4px;font-size:13px;color:var(--fg);display:flex;flex-wrap:wrap;gap:6px;align-items:center}" +
+    ".mud-ifc-list{margin:4px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.55}.mud-ifc-list li{padding:3px 0 3px 0;color:var(--fg);padding-inline-start:20px;position:relative}" +
+    ".mud-ifc-list li:before{position:absolute;inset-inline-start:0;top:3px;font-weight:700}.mud-ifc-list li.ok:before{content:'\\2713';color:var(--good)}.mud-ifc-list li.warn:before{content:'!';color:var(--warn)}.mud-ifc-list li.warn{color:var(--warn)}.mud-ifc-list li.nt:before{content:'i';color:var(--muted)}" +
+    ".mud-prev{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--accent);color:var(--accent-ink);margin-inline-start:6px}";
+  document.head.append(s);
+})();
+
+// Hasr IFC reader for doors, windows and floors. Uses web-ifc (MPL-2.0).
+// One pass over the model. Returns raw elements; hasrIfcOpeningRows / hasrIfcFloorRows turn them into table rows plus a report.
+async function hasrReadIfcExtras(api, WebIFC, bytes) {
+  const modelID = api.OpenModel(bytes, { COORDINATE_TO_ORIGIN: false });
+  const out = { schema: "", unit: 1, openings: [], spaces: [], slabs: [], skipped: { nogeom: 0, roofSlabs: 0 }, errors: [] };
+  try {
+    out.schema = api.GetModelSchema(modelID);
+    const val = (x) => (x && typeof x === "object" && "value" in x ? x.value : x);
+    const arr = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
+    const PRE = { MILLI: 1e-3, CENTI: 1e-2, DECI: 1e-1, KILO: 1e3 };
+    let unit = 1, areaUnit = 0;
+    try {
+      const pid = api.GetLineIDsWithType(modelID, WebIFC.IFCPROJECT).get(0);
+      const proj = api.GetLine(modelID, pid, false);
+      const ua = api.GetLine(modelID, proj.UnitsInContext.value, false);
+      for (const ref of arr(ua.Units)) {
+        const u = api.GetLine(modelID, ref.value, false);
+        if (val(u.UnitType) === "AREAUNIT") { if (u.Name && val(u.Name) === "SQUARE_METRE") areaUnit = (PRE[val(u.Prefix)] || 1) ** 2; continue; }
+        if (val(u.UnitType) !== "LENGTHUNIT") continue;
+        const pre = PRE[val(u.Prefix)] || 1;
+        if (u.Name && val(u.Name) === "METRE") unit = pre;
+        else if (u.ConversionFactor) {
+          const cf = api.GetLine(modelID, u.ConversionFactor.value, false);
+          const base = api.GetLine(modelID, cf.UnitComponent.value, false);
+          unit = val(cf.ValueComponent) * (PRE[val(base.Prefix)] || 1);
+        }
+      }
+    } catch (e) { out.errors.push("unit: " + e.message); }
+    out.unit = unit; out.areaUnit = areaUnit || unit * unit;
+
+    const idsOf = (types) => {
+      const ids = [];
+      for (const t of types) { if (t === undefined) continue; try { const v = api.GetLineIDsWithType(modelID, t, false); for (let i = 0; i < v.size(); i++) if (!ids.includes(v.get(i))) ids.push(v.get(i)); } catch (e) { /* not in this schema */ } }
+      return ids;
+    };
+    const doorIds = idsOf([WebIFC.IFCDOOR]), winIds = idsOf([WebIFC.IFCWINDOW]), spaceIds = idsOf([WebIFC.IFCSPACE]), slabIds = idsOf([WebIFC.IFCSLAB]);
+
+    // ---- geometry (web-ifc is Y-up; turn back into Z-up so plan = (x, y))
+    const wanted = doorIds.concat(winIds, spaceIds, slabIds);
+    const geo = new Map();
+    if (wanted.length) api.StreamMeshes(modelID, wanted, (mesh) => {
+      const gs = mesh.geometries, tris = [];
+      for (let i = 0; i < gs.size(); i++) {
+        const pg = gs.get(i);
+        if (pg.geomType !== undefined && pg.geomType !== 0) continue;
+        const g = api.GetGeometry(modelID, pg.geometryExpressID);
+        const vd = api.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize());
+        const ix = api.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize());
+        const m = pg.flatTransformation;
+        const P = (k) => { const x = vd[k * 6], y = vd[k * 6 + 1], z = vd[k * 6 + 2]; const a = m[0] * x + m[4] * y + m[8] * z + m[12], b = m[1] * x + m[5] * y + m[9] * z + m[13], c = m[2] * x + m[6] * y + m[10] * z + m[14]; return [a, -c, b]; };
+        for (let k = 0; k < ix.length; k += 3) tris.push([P(ix[k]), P(ix[k + 1]), P(ix[k + 2])]);
+        g.delete();
+      }
+      if (tris.length) geo.set(mesh.expressID, tris);
+      if (mesh.delete) mesh.delete();
+    }, true);
+
+    // smallest rotated rectangle in plan, z extent, and the plan area of the faces that look down (the underside = footprint)
+    const shape = (tris) => {
+      let zmin = Infinity, zmax = -Infinity, down = 0, upA = 0;
+      const pts = [];
+      for (const [a, b, c] of tris) {
+        const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+        const len = Math.hypot(nx, ny, nz);
+        if (len > 1e-12) { if (nz / len < -0.5) down += Math.abs(nz) / 2; else if (nz / len > 0.5) upA += Math.abs(nz) / 2; }
+        for (const p of [a, b, c]) { pts.push(p[0], p[1]); if (p[2] < zmin) zmin = p[2]; if (p[2] > zmax) zmax = p[2]; }
+      }
+      let best = null;
+      const rect = (ang) => {
+        const co = Math.cos(ang), si = Math.sin(ang);
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (let i = 0; i < pts.length; i += 2) { const u = pts[i] * co + pts[i + 1] * si, v = -pts[i] * si + pts[i + 1] * co; if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < b0) b0 = v; if (v > b1) b1 = v; }
+        return { ang, du: a1 - a0, dv: b1 - b0, area: (a1 - a0) * (b1 - b0) };
+      };
+      for (let d = 0; d < 90; d += 1) { const r = rect(d * Math.PI / 180); if (!best || r.area < best.area) best = r; }
+      for (let d = -1; d <= 1; d += 0.1) { const r = rect(best.ang + d * Math.PI / 180); if (r.area < best.area) best = r; }
+      // footprint = union of the faces that look down, drawn on a fine grid (a plain sum would count an overlap twice, e.g. a room under a stair)
+      let foot = 0;
+      if (down > 0) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        const dn = [];
+        for (const [a, b, c] of tris) {
+          const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+          const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+          const len = Math.hypot(nx, ny, nz);
+          if (len > 1e-12 && nz / len < -0.5) { dn.push([a, b, c]); for (const p of [a, b, c]) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } }
+        }
+        const cell = Math.max(0.01, Math.sqrt(((x1 - x0) * (y1 - y0)) / 3000000));
+        const nu = Math.max(1, Math.ceil((x1 - x0) / cell)), nv = Math.max(1, Math.ceil((y1 - y0) / cell));
+        const grid = new Uint8Array(nu * nv);
+        for (const [a, b, c] of dn) {
+          const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+          if (Math.abs(d) < 1e-12) continue;
+          const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0], c[0]) - x0) / cell)), i1 = Math.min(nu - 1, Math.floor((Math.max(a[0], b[0], c[0]) - x0) / cell));
+          const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1], c[1]) - y0) / cell)), j1 = Math.min(nv - 1, Math.floor((Math.max(a[1], b[1], c[1]) - y0) / cell));
+          for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+            const px = x0 + (i + 0.5) * cell, py = y0 + (j + 0.5) * cell;
+            const l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d, l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d, l3 = 1 - l1 - l2;
+            if (l1 >= 0 && l2 >= 0 && l3 >= 0) grid[i * nv + j] = 1;
+          }
+        }
+        let cov = 0; for (let i = 0; i < grid.length; i++) cov += grid[i];
+        foot = cov * cell * cell;
+      }
+      return { zmin, zmax, H: zmax - zmin, footprint: foot, up: upA, down: foot, downSum: down, L: Math.max(best.du, best.dv), W: Math.min(best.du, best.dv), rectArea: best.area };
+    };
+
+    const nameOf = (id) => { try { const l = api.GetLine(modelID, id, false); return String(val(l.Name) || ""); } catch (e) { return ""; } };
+    const storeyOf = (id) => {
+      try {
+        const l = api.GetLine(modelID, id, false, true, "ContainedInStructure");
+        for (const r of arr(l.ContainedInStructure)) {
+          const rel = api.GetLine(modelID, r.value, false);
+          if (rel.RelatingStructure) {
+            const st = api.GetLine(modelID, rel.RelatingStructure.value, false);
+            return { name: String(val(st.Name) || val(st.LongName) || ""), elev: typeof val(st.Elevation) === "number" ? val(st.Elevation) * unit : null, id: rel.RelatingStructure.value };
+          }
+        }
+      } catch (e) {}
+      try {
+        const l = api.GetLine(modelID, id, false, true, "Decomposes");
+        for (const r of arr(l.Decomposes)) {
+          const rel = api.GetLine(modelID, r.value, false);
+          if (rel.RelatingObject) {
+            const st = api.GetLine(modelID, rel.RelatingObject.value, false);
+            if (st.Elevation !== undefined || /STOREY/i.test(api.GetNameFromTypeCode(st.type))) return { name: String(val(st.Name) || val(st.LongName) || ""), elev: typeof val(st.Elevation) === "number" ? val(st.Elevation) * unit : null, id: rel.RelatingObject.value };
+          }
+        }
+      } catch (e) {}
+      return { name: "", elev: null, id: 0 };
+    };
+    const typeNameOf = async (id) => { try { const t = await api.properties.getTypeProperties(modelID, id, false); return t && t[0] ? String(val(t[0].Name) || "") : ""; } catch (e) { return ""; } };
+    const qtoOf = (id) => {
+      const q = {};
+      try {
+        const dv = api.GetLine(modelID, id, false, true, "IsDefinedBy");
+        for (const r of arr(dv.IsDefinedBy)) {
+          const rel = api.GetLine(modelID, r.value, false);
+          if (!rel.RelatingPropertyDefinition) continue;
+          const def = api.GetLine(modelID, rel.RelatingPropertyDefinition.value, false);
+          if (!def.Quantities) continue;
+          for (const qr of arr(def.Quantities)) {
+            const x = api.GetLine(modelID, qr.value, false);
+            const v = x.LengthValue ? val(x.LengthValue) : x.AreaValue ? val(x.AreaValue) : x.VolumeValue ? val(x.VolumeValue) : undefined;
+            if (typeof v === "number") q[String(val(x.Name) || "")] = v;
+          }
+        }
+      } catch (e) {}
+      return q;
+    };
+
+    // ---- doors and windows
+    for (const [ids, kind] of [[doorIds, "door"], [winIds, "window"]]) {
+      for (const id of ids) {
+        const line = api.GetLine(modelID, id, false);
+        const o = { id, kind, name: String(val(line.Name) || ""), ifcClass: api.GetNameFromTypeCode(line.type), typeName: await typeNameOf(id), filled: false, w: 0, h: 0, src: "none", geoW: 0, geoH: 0 };
+        const ow = val(line.OverallWidth), oh = val(line.OverallHeight);
+        if (typeof ow === "number" && ow > 0) o.attrW = ow * unit;
+        if (typeof oh === "number" && oh > 0) o.attrH = oh * unit;
+        const tris = geo.get(id);
+        if (tris) { const s = shape(tris); o.geoW = s.L; o.geoH = s.H; }
+        if (o.attrW && o.attrH) { o.w = o.attrW; o.h = o.attrH; o.src = "attr"; }
+        else if (tris) { o.w = o.attrW || o.geoW; o.h = o.attrH || o.geoH; o.src = o.attrW || o.attrH ? "mixed" : "geometry"; }
+        else out.skipped.nogeom++;
+        try { const f = api.GetLine(modelID, id, false, true, "FillsVoids"); o.filled = arr(f.FillsVoids).length > 0; } catch (e) {}
+        o.storey = storeyOf(id).name;
+        if (o.w > 0 && o.h > 0) out.openings.push(o); else out.skipped.nogeom += 0;
+      }
+    }
+
+    // ---- spaces (rooms)
+    for (const id of spaceIds) {
+      const line = api.GetLine(modelID, id, false);
+      const sp = { id, name: String(val(line.LongName) || ""), number: String(val(line.Name) || ""), storey: "", elev: null, qto: qtoOf(id), area: 0, src: "none" };
+      const st = storeyOf(id); sp.storey = st.name; sp.elev = st.elev;
+      const tris = geo.get(id);
+      if (tris) { const s = shape(tris); sp.geoArea = s.down; sp.L = s.L; sp.W = s.W; sp.rectArea = s.rectArea; sp.zmin = s.zmin; }
+      const qa = sp.qto.NetFloorArea !== undefined ? sp.qto.NetFloorArea : sp.qto.GrossFloorArea;
+      if (qa > 0) { sp.qtoArea = qa * out.areaUnit; }
+      if (sp.qtoArea) { sp.area = sp.qtoArea; sp.src = "qto"; }
+      else if (sp.geoArea > 0) { sp.area = sp.geoArea; sp.src = "geometry"; }
+      if (sp.area > 0) out.spaces.push(sp); else out.skipped.nogeom++;
+    }
+
+    // ---- slabs (floors only)
+    for (const id of slabIds) {
+      const line = api.GetLine(modelID, id, false);
+      let pt = val(line.PredefinedType); pt = pt ? String(pt) : "";
+      const name = String(val(line.Name) || "");
+      const typeName = await typeNameOf(id);
+      if (/ROOF/i.test(pt) || /roof|سطح/i.test(name + " " + typeName)) { out.skipped.roofSlabs++; continue; }
+      const tris = geo.get(id);
+      if (!tris) { out.skipped.nogeom++; continue; }
+      const s = shape(tris);
+      const st = storeyOf(id);
+      out.slabs.push({ id, name, typeName, predefined: pt, storey: st.name, elev: st.elev, zmin: s.zmin, thick: s.H, area: s.down, L: s.L, W: s.W, rectArea: s.rectArea });
+    }
+  } finally { api.CloseModel(modelID); }
+  return out;
+}
+
+// ---- table rows. Sizes in metres.
+function hasrIfcOpeningRows(raw) {
+  const rep = { doors: 0, windows: 0, doorArea: 0, windowArea: 0, filled: 0, unfilled: 0, sizeAttr: 0, sizeGeo: 0, sizeMixed: 0, types: 0, noSize: raw.skipped.nogeom || 0, unit: raw.unit };
+  const groups = new Map();
+  for (const o of raw.openings) {
+    if (o.kind === "door") { rep.doors++; rep.doorArea += o.w * o.h; } else { rep.windows++; rep.windowArea += o.w * o.h; }
+    if (o.filled) rep.filled++; else rep.unfilled++;
+    if (o.src === "attr") rep.sizeAttr++; else if (o.src === "geometry") rep.sizeGeo++; else rep.sizeMixed++;
+    const base = (o.typeName || o.name).replace(/:\d+$/, "").trim() || (o.kind === "door" ? "Door" : "Window");
+    const w = Math.round(o.w * 1000) / 1000, h = Math.round(o.h * 1000) / 1000;
+    const key = "ifc:" + o.kind + ":" + base + "|" + Math.round(w * 1000) + "x" + Math.round(h * 1000);
+    if (!groups.has(key)) groups.set(key, { key, kind: o.kind, name: base, n: 0, w, h, filled: 0, geo: 0 });
+    const g = groups.get(key); g.n++; if (o.filled) g.filled++; if (o.src !== "attr") g.geo++;
+  }
+  const rows = Array.from(groups.values()).sort((a, b) => (a.kind === b.kind ? b.n - a.n : a.kind === "door" ? -1 : 1))
+    .map((g) => ({ key: g.key, src: "ifc", kind: g.kind, name: g.name, on: true, n: g.n, w: g.w, h: g.h, ifc: { filled: g.filled, geo: g.geo } }));
+  rep.types = rows.length;
+  return { rows, rep };
+}
+// Floors: one row per room when the file has usable rooms (IfcSpace), otherwise one row per level from the floor slabs.
+function hasrIfcFloorRows(raw) {
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const spaceTotal = raw.spaces.reduce((a, s) => a + s.area, 0), slabTotal = raw.slabs.reduce((a, s) => a + s.area, 0);
+  // a handful of tiny "rooms" next to big slabs means the rooms are not really modelled: use the slabs
+  const roomsOk = raw.spaces.length > 0 && (!raw.slabs.length || spaceTotal >= 0.3 * slabTotal);
+  const rep = { rooms: raw.spaces.length, slabs: raw.slabs.length, srcQto: 0, srcGeo: 0, qtoCount: 0, qtoWorst: 0, roofSlabs: raw.skipped.roofSlabs, levels: [], basis: roomsOk ? "rooms" : raw.slabs.length ? "slabs" : "none",
+    total: 0, rectRooms: 0, noLevel: 0, noGeom: raw.skipped.nogeom || 0, slabTotal, spaceTotal, roomsIgnored: raw.spaces.length > 0 && !roomsOk, roofRooms: 0 };
+  const rows = [], lv = new Map();
+  const addLv = (name, a, n) => { const k = name || ""; if (!lv.has(k)) lv.set(k, { name: k, area: 0, n: 0 }); const g = lv.get(k); g.area += a; g.n += n; };
+  for (const s of raw.spaces) {
+    if (s.src === "qto") rep.srcQto++; else rep.srcGeo++;
+    if (s.qtoArea && s.geoArea > 0) { rep.qtoCount++; rep.qtoWorst = Math.max(rep.qtoWorst, Math.abs(s.qtoArea - s.geoArea) / s.qtoArea); }
+    const rect = s.rectArea > 0 && s.area / s.rectArea >= 0.985 && s.L > 0 && s.W > 0;
+    if (rect) rep.rectRooms++;
+    if (!s.storey) rep.noLevel++;
+    const nm = ((s.name || "") + " " + (s.number || "")).trim() || "Room";
+    const roof = /roof|سطح/i.test(s.storey + " " + s.name);
+    if (roof) rep.roofRooms++;
+    const on = roomsOk && !roof;
+    rows.push({ key: "ifc:space:" + s.id, src: "ifc", kind: "room", name: nm, level: s.storey, on, len: rect ? r2(s.L) : 0, wid: rect ? r2(s.W) : 0, area: r2(s.area), ded: 0, n: 1, ifc: { from: s.src } });
+    if (roomsOk && !roof) { addLv(s.storey, s.area, 1); rep.total += s.area; }
+  }
+  const slabs = new Map();
+  for (const s of raw.slabs) {
+    const lvName = s.storey || (s.elev !== null && s.elev !== undefined ? "Level " + r2(s.elev) : "Level z=" + r2(s.zmin));
+    if (!s.storey) rep.noLevel++;
+    if (!slabs.has(lvName)) slabs.set(lvName, { name: lvName, area: 0, n: 0 });
+    const g = slabs.get(lvName); g.area += s.area; g.n++;
+  }
+  if (!roomsOk) for (const g of slabs.values()) { addLv(g.name, g.area, g.n); rep.total += g.area; }
+  for (const g of slabs.values()) rows.push({ key: "ifc:slab:" + g.name, src: "ifc", kind: "slab", name: (roomsOk ? "Slab - " : "Floor slabs | ") + g.name, level: g.name, on: !roomsOk, len: 0, wid: 0, area: r2(g.area), ded: 0, n: g.n, ifc: { from: "slab" } });
+  rep.levels = Array.from(lv.values()).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return { rows, rep };
+}
+
+// ================= IFC import (walls + doors and windows + floors in one pass) =================
+let hasrIfcBuf = null;
+function hasrIfcClear() {
+  mud.walls = mud.walls.filter((w) => !String(w.key || "").startsWith("ifc:"));
+  mud.openings = (mud.openings || []).filter((o) => o.src !== "ifc");
+  tile.rooms = tile.rooms.filter((r) => !String(r.key || "").startsWith("ifc:"));
+  delete mud.ifc; hasrIfcBuf = null; tileSave();
+}
+async function hasrIfcImport(file, statusEl, done) {
+  const A = HASR_AR;
+  const say = (m, bad) => { if (statusEl) { statusEl.textContent = m; statusEl.className = "mud-ifc-status" + (bad ? " bad" : ""); } };
+  try {
+    if (file.size > 250 * 1024 * 1024) { say(A ? "الملف كبير جدا (أكتر من 250 ميجا). صدّر IFC بدون عناصر زيادة." : "File is too large (over 250 MB). Export a lighter IFC.", true); return; }
+    say(A ? "بقرا الملف... (الأول مرة بيحمّل المحرك)" : "Reading the file... (the first time it loads the engine)");
+    await new Promise((r) => setTimeout(r, 40));
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const head = new TextDecoder().decode(buf.subarray(0, 64));
+    if (!/ISO-10303-21/.test(head)) { say(A ? "ده مش ملف IFC نصي (.ifc). ملفات .ifczip و .ifcxml مش مدعومة." : "This is not a text .ifc file. .ifczip and .ifcxml are not supported.", true); return; }
+    await hasrIfcLoadEngine();
+    say(A ? "بحسب الحوائط..." : "Working out the walls...");
+    await new Promise((r) => setTimeout(r, 40));
+    const raw = await hasrReadIfcWalls(hasrIfcApi, hasrIfcMod, buf);
+    say(A ? "بحسب الأبواب والشبابيك والأرضيات..." : "Working out doors, windows and floors...");
+    await new Promise((r) => setTimeout(r, 40));
+    const ex = await hasrReadIfcExtras(hasrIfcApi, hasrIfcMod, buf);
+    const W = raw.walls.length ? hasrIfcRows(raw, mud.defaults.wallT) : { rows: [], rep: null };
+    const O = hasrIfcOpeningRows(ex), F = hasrIfcFloorRows(ex);
+    if (!W.rows.length && !O.rows.length && !F.rows.length) { say(A ? "مفيش حوائط ولا أبواب ولا شبابيك ولا أرضيات فيها شكل هندسي في الملف ده." : "No walls, doors, windows or floors with a 3D shape were found in this file.", true); return; }
+    mud.walls = mud.walls.filter((w) => !String(w.key || "").startsWith("ifc:")).concat(W.rows.map((r) => Object.assign(r, { ifcFile: file.name })));
+    mud.openings = (mud.openings || []).filter((o) => o.src !== "ifc").concat(O.rows);
+    tile.rooms = tile.rooms.filter((r) => !String(r.key || "").startsWith("ifc:")).concat(F.rows);
+    mud.ifc = { file: file.name, rep: W.rep, rows: W.rows.length, at: Date.now(), ext: { open: O.rep, floor: F.rep, schema: ex.schema } };
+    hasrIfcBuf = null;
+    mudSave(); tileSave();
+    toast(A ? "اتقرا من IFC: " + (W.rep ? W.rep.walls + " حائط، " : "") + O.rep.doors + " باب، " + O.rep.windows + " شباك" : "Read from the IFC: " + (W.rep ? W.rep.walls + " walls, " : "") + O.rep.doors + " doors, " + O.rep.windows + " windows");
+    if (done) done();
+  } catch (e) {
+    say((A ? "فشلت قراءة الملف: " : "Could not read the file: ") + String(e && e.message || e).slice(0, 160), true);
+  }
+}
+function hasrIfcTextExtras(ext) {
+  const A = HASR_AR, f = (v, d) => mudFmt(v, d == null ? 2 : d), L = [];
+  const o = ext.open, fl = ext.floor;
+  if (o && (o.doors || o.windows)) {
+    L.push({ ok: true, text: A ? "الأبواب والشبابيك: " + o.doors + " باب (" + f(o.doorArea) + " م²) و" + o.windows + " شباك (" + f(o.windowArea) + " م²). المقاس من أبعاد العنصر نفسه في الملف (العرض × الارتفاع الكلي)."
+      : "Doors and windows: " + o.doors + (o.doors === 1 ? " door" : " doors") + " (" + f(o.doorArea) + " m²) and " + o.windows + (o.windows === 1 ? " window" : " windows") + " (" + f(o.windowArea) + " m²). Sizes are the elements' own overall width x height stored in the file." });
+    if (o.sizeGeo || o.sizeMixed) L.push({ ok: false, text: A ? (o.sizeGeo + o.sizeMixed) + " عنصر مفيش له عرض أو ارتفاع مكتوب، فالمقاس اتاخد من الشكل الهندسي (ممكن يشمل الحلق). راجعه." : (o.sizeGeo + o.sizeMixed) + " element(s) had no stored width or height, so the size comes from the 3D shape (it may include the frame). Check them." });
+    if (o.unfilled) L.push({ ok: false, text: A ? o.unfilled + " من " + (o.filled + o.unfilled) + " مش واقفين في فتحة قاصّة الحائط في الموديل (مثلا ستارة زجاج أو سكاي لايت). مساحتهم مش متخصومة من الحوائط."
+      : o.unfilled + " of " + (o.filled + o.unfilled) + " do not sit in a cut-out of a wall in the model (a curtain wall or skylight, for example). Their area is not part of any wall deduction." });
+    else L.push({ ok: true, text: A ? "كل الأبواب والشبابيك واقفة في فتحات قاصّة الحوائط في الموديل، فمساحتها متخصومة فعلا من حوائط IFC. ماتخصمهاش تاني." : "Every door and window sits in a cut-out of a wall, so its area is already deducted from the IFC walls. Do not deduct it again." });
+  } else L.push({ ok: null, text: A ? "مفيش أبواب ولا شبابيك (IfcDoor / IfcWindow) في الملف ده." : "No doors or windows (IfcDoor / IfcWindow) were found in this file." });
+  if (fl && fl.basis !== "none") {
+    const lv = fl.levels.map((l) => (l.name || (A ? "بدون دور" : "no level")) + ": " + f(l.area) + (A ? " م²" : " m²") + " (" + l.n + ")").join(A ? "، " : "; ");
+    if (fl.basis === "rooms") L.push({ ok: true, text: A ? "الأرضيات: " + fl.rooms + " غرفة (IfcSpace)، مساحة الأرضية الصافية " + f(fl.total) + " م² للغرف المختارة. لكل دور: " + lv + "."
+      : "Floors: " + fl.rooms + " rooms (IfcSpace), net floor area " + f(fl.total) + " m² for the rooms ticked. Per level: " + lv + "." });
+    else L.push({ ok: false, text: A ? "الأرضيات من بلاطات الأرضية (IfcSlab) لأن الملف مفيهوش غرف صالحة. المساحة هنا مساحة السطح السفلي للبلاطات، وممكن تشمل أساسات وأجزاء مش أرضية. لكل دور: " + lv + "."
+      : "Floors come from the floor slabs (IfcSlab) because the file has no usable rooms. The area is the underside of the slabs and can include footings or parts that are not finished floor. Per level: " + lv + "." });
+    if (fl.roomsIgnored) L.push({ ok: false, text: A ? "في الملف " + fl.rooms + " غرفة بس مساحتها " + f(fl.spaceTotal) + " م² مقابل " + f(fl.slabTotal) + " م² بلاطات، فاعتبرتها مش مرسومة صح واستخدمت البلاطات. الغرف موجودة في الجدول وغير مختارة." : "The file has " + fl.rooms + " room(s) covering only " + f(fl.spaceTotal) + " m² against " + f(fl.slabTotal) + " m² of slabs, so the rooms were treated as not really modelled and the slabs were used. The rooms are in the table, unticked." });
+    if (fl.roofRooms) L.push({ ok: null, text: A ? fl.roofRooms + " غرفة على دور سطح اتشالت علامتها." : fl.roofRooms + " room(s) on a roof level were left unticked." });
+    if (fl.basis === "rooms") L.push({ ok: fl.qtoCount ? fl.qtoWorst < 0.02 : null, text: fl.qtoCount ? (A ? "مطابقة: " + fl.qtoCount + " غرفة عندها مساحة مكتوبة في الملف؛ أكبر فرق " + f(fl.qtoWorst * 100, 1) + "%." : "Cross-check: " + fl.qtoCount + " room(s) carry an area in the file; worst difference " + f(fl.qtoWorst * 100, 1) + "%.")
+      : (A ? "مفيش غرفة عندها مساحة مكتوبة، فالمساحة محسوبة من الشكل (السطح السفلي للغرفة). مفيش مطابقة. في ريفيت فعّل Export base quantities." : "No room carries a stored area, so areas come from the room shape (its underside) and there is no cross-check. In Revit, tick Export base quantities.") });
+    if (fl.rectRooms) L.push({ ok: null, text: A ? fl.rectRooms + " غرفة مستطيلة اتكتب لها الطول والعرض (فيتحسب عدد البلاط بالصف والعمود). باقي الغرف بالمساحة بس." : fl.rectRooms + " rectangular room(s) got a length and width, so the tile grid count works for them. The other rooms use the area only." });
+  } else L.push({ ok: null, text: A ? "مفيش غرف ولا بلاطات أرضية في الملف ده." : "No rooms or floor slabs were found in this file." });
+  return L;
+}
+function hasrIfcPanel(body) {
+  const A = HASR_AR;
+  const input = el("input", { type: "file", id: "mud-ifc-file", style: "display:none" });
+  const statusEl = el("div", { cls: "mud-ifc-status", id: "mud-ifc-status" });
+  input.addEventListener("change", () => { const f = input.files && input.files[0]; input.value = ""; if (f) hasrIfcImport(f, statusEl, () => { mudRender(body); hasrHomeRefresh(); }); });
+  const up = el("button", { type: "button", cls: "btn", id: "mud-ifc-btn", text: A ? "رفع ملف IFC" : "Upload IFC", on: { click: () => input.click() } });
+  const kids = [el("div", { cls: "mud-actions" }, [up, input]), statusEl];
+  const info = mud.ifc;
+  if (info) {
+    kids.push(el("div", { cls: "mud-ifc-head" }, [
+      el("b", { text: (A ? "ملف IFC: " : "IFC file: ") + info.file }),
+      el("span", { text: " (" + ((info.rep && info.rep.schema) || (info.ext && info.ext.schema) || "") + ")" + (info.rep ? (A ? " - " + info.rep.walls + " حائط في " + info.rows + " صف" : " - " + info.rep.walls + " walls in " + info.rows + (info.rows === 1 ? " row" : " rows")) : "") }),
+      el("button", { type: "button", cls: "btn ghost", id: "mud-ifc-remove", text: A ? "شيل بيانات IFC" : "Remove IFC data", on: { click: () => { hasrIfcClear(); mudSave(); mudRender(body); hasrHomeRefresh(); } } }),
+    ]));
+    const ul = el("ul", { cls: "mud-ifc-list", id: "mud-ifc-report" });
+    const items = (info.rep ? hasrIfcText(info.rep, info.file) : [{ ok: null, text: A ? "مفيش حوائط (IfcWall) في الملف ده." : "No walls (IfcWall) were found in this file." }]).concat(info.ext ? hasrIfcTextExtras(info.ext) : []);
+    for (const it of items) ul.append(el("li", { cls: it.ok === true ? "ok" : it.ok === false ? "warn" : "nt", text: it.text }));
+    kids.push(ul);
+  } else {
+    kids.push(el("p", { cls: "help", text: A ? "ارفع ملف IFC مصدّر من ريفيت (.ifc)، وهتتقرا الحوائط والأبواب والشبابيك والأرضيات. الحوائط تتضاف للجدول تحت بنفس حسبة الطوب والأسمنت. الملف بيتقرا في جهازك ومبيتبعتش لأي مكان."
+      : "Upload an .ifc exported from Revit. Its walls, doors, windows and floors are read. Walls go in the table below with the same brick and cement formula. The file is read on your device and is not sent anywhere." }));
+  }
+  return el("div", { cls: "mud-ifc", id: "mud-ifc" }, kids);
+}
+
+// ================= doors and windows =================
+const HASR_RE_DOOR = /door|باب|ابواب|أبواب/i, HASR_RE_WIN = /window|شباك|شبابيك|نافذ/i;
+function hasrOpenDefaults(kind) { return kind === "door" ? { w: 0.9, h: 2.1 } : { w: 1.2, h: 1.2 }; }
+function hasrPlanCounts() {
+  const out = new Map(); const doc = model();
+  if (!doc) return out;
+  for (const m of doc.markups) {
+    if (m.type !== "count") continue;
+    const subj = (m.subject || "").trim(); if (!subj) continue;
+    let r; try { r = C.measure(m, C.markup_scale(doc, m)); } catch (e) { continue; }
+    const k = subj.toLowerCase(); const g = out.get(k) || { name: subj, count: 0 };
+    g.count += r.count; out.set(k, g);
+  }
+  return out;
+}
+function hasrOpeningsSync() {
+  if (!Array.isArray(mud.openings)) mud.openings = [];
+  const counts = hasrPlanCounts();
+  for (const r of mud.openings) if (r.src === "plan") r.cnt = (counts.get(String(r.name || "").trim().toLowerCase()) || { count: 0 }).count;
+  const have = new Set(mud.openings.filter((r) => r.src === "plan").map((r) => String(r.name || "").trim().toLowerCase()));
+  for (const [k, g] of counts) {
+    if (have.has(k)) continue;
+    const kind = HASR_RE_DOOR.test(g.name) ? "door" : HASR_RE_WIN.test(g.name) ? "window" : "";
+    if (!kind) continue;
+    mud.openings.push(Object.assign({ src: "plan", kind, name: g.name, on: true, dflt: true, cnt: g.count }, hasrOpenDefaults(kind)));
+  }
+  return counts;
+}
+function hasrOpenRes(r) {
+  const n = r.src === "ifc" ? r.n : (r.cnt || 0);
+  return { n, each: r.w * r.h, total: n * r.w * r.h };
+}
+function hasrOpenTotals() {
+  const t = { doors: 0, doorArea: 0, windows: 0, windowArea: 0, planArea: 0, ifcArea: 0 };
+  for (const r of mud.openings || []) {
+    if (!r.on) continue;
+    const x = hasrOpenRes(r);
+    if (r.kind === "door") { t.doors += x.n; t.doorArea += x.total; } else { t.windows += x.n; t.windowArea += x.total; }
+    if (r.src === "plan") t.planArea += x.total; else t.ifcArea += x.total;
+  }
+  return t;
+}
+function hasrMarkType(row) {
+  const doc = model();
+  if (!doc) { toast(HASR_AR ? "افتح ملف PDF الأول (File > Open)." : "Open a PDF first (File > Open)."); return true; }
+  const nm = String(row.name || "").trim();
+  if (!nm) { toast(HASR_AR ? "اكتب اسم النوع الأول." : "Name the type first."); return true; }
+  const id = "p-mud-type-" + Array.from(nm.toLowerCase()).map((c) => c.charCodeAt(0).toString(36)).join("").slice(0, 40);
+  const preset = { id, name: nm, tool: "count", subject: nm, layer: "openings", pencil: row.kind === "door" ? "m-cobalt" : "m-viridian", glyph: row.kind === "door" ? "diamond" : "circle" };
+  S.presets = (S.presets || []).filter((p) => p.id !== id).concat([preset]);
+  kvSet("presets", S.presets); renderChest();
+  closeDialog();
+  endCount();
+  setTool("count", S.presets.find((p) => p.id === id));
+  toast(HASR_AR ? "اضغط على كل " + nm + " في المخطط. بعدين افتح حصر الطوب تاني." : "Click each " + nm + " on the plan. Then open the takeoff again.");
+  return true;
+}
+function hasrOpeningsSection(body) {
+  const A = HASR_AR;
+  const counts = hasrOpeningsSync();
+  mudSave();
+  const rows = mud.openings.map((r, i) => {
+    const on = el("input", { type: "checkbox", checked: r.on, "aria-label": "Include" });
+    on.addEventListener("change", () => { r.on = on.checked; mudSave(); hasrOpenRecalc(); });
+    const isIfc = r.src === "ifc";
+    const kindSel = isIfc ? el("span", { cls: "mud-tag", text: r.kind === "door" ? (A ? "باب" : "Door") : (A ? "شباك" : "Window") })
+      : (() => { const s = select([["door", "باب | Door"], ["window", "شباك | Window"]], r.kind, { "aria-label": "Kind" }); s.addEventListener("change", () => { r.kind = s.value; mudSave(); mudRender(body); }); return s; })();
+    const nameCell = isIfc ? el("span", { text: r.name, title: r.name, style: "display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }) : mudTextInput(r.name, (v) => { r.name = v; }, 110);
+    const num = (key) => { const inp = mudNumInput(r[key], (v) => { r[key] = v; r.dflt = false; hasrOpenRecalc(); }, "0.01"); return inp; };
+    const out = (id) => el("td", { id, cls: "mud-out" });
+    mudRowResults.push(["mud-o-n" + i, () => String(hasrOpenRes(r).n)]);
+    mudRowResults.push(["mud-o-a" + i, () => mudFmt(hasrOpenRes(r).each, 2)]);
+    mudRowResults.push(["mud-o-t" + i, () => mudFmt(hasrOpenRes(r).total, 2)]);
+    const last = isIfc ? el("span", { cls: "mud-tag", text: "IFC" + (r.ifc && r.ifc.filled < r.n ? (A ? " (جزء مش في فتحة)" : " (some not in a wall cut-out)") : "") })
+      : el("span", { cls: "mud-actions", style: "margin:0;flex-wrap:nowrap" }, [
+        el("button", { type: "button", cls: "btn", text: A ? "علّم على المخطط" : "Mark on plan", on: { click: () => hasrMarkType(r) } }),
+        el("button", { type: "button", cls: "btn ghost", text: A ? "حذف" : "Delete", on: { click: () => { mud.openings.splice(i, 1); mudRender(body); } } })]);
+    return el("tr", null, [el("td", null, [on]), el("td", null, [nameCell]), el("td", null, [kindSel]), out("mud-o-n" + i), el("td", null, [num("w")]), el("td", null, [num("h")]), out("mud-o-a" + i), out("mud-o-t" + i),
+      el("td", null, [last, r.dflt ? el("div", { cls: "mud-tag mud-warn", text: A ? "مقاس افتراضي: عدّله" : "default size: set the real one" }) : null])]);
+  });
+  const add = (kind) => { const d = hasrOpenDefaults(kind); mud.openings.push(Object.assign({ src: "plan", kind, name: (kind === "door" ? (A ? "باب " : "Door ") : (A ? "شباك " : "Window ")) + (mud.openings.filter((x) => x.kind === kind && x.src === "plan").length + 1) + " " + (d.w + "x" + d.h), on: true, cnt: 0 }, d)); mudRender(body); };
+  const hasIfc = mud.openings.some((r) => r.src === "ifc");
+  const kids = [
+    el("p", { cls: "help", text: A
+      ? "من IFC: الأبواب والشبابيك بتتقرا لوحدها، مجمّعة بالنوع والمقاس. من PDF: عرّف النوع مرة واحدة (الاسم والعرض والارتفاع)، وبعدين دوس \"علّم على المخطط\" وعلّم كل باب أو شباك بضغطة. الأداة بتعدّهم وتجمع المساحات. الأداة ماتقدرش تقرا المقاس من رسمة PDF، فالمقاس بتكتبه انت مع النوع."
+      : "From an IFC: doors and windows are read by the tool, grouped by type and size. From a PDF: define a type once (name, width, height), then press \"Mark on plan\" and click each door or window on the plan. The tool counts them and totals the areas. The tool cannot read sizes off a PDF drawing, so you enter the size with the type." }),
+    mudTable(["", "النوع | Type", "الفئة | Kind", "العدد | Count", "العرض م | Width m", "الارتفاع م | Height m", "م² للواحد | Area each", "المساحة الكلية | Total m²", ""], rows),
+    el("div", { cls: "mud-actions" }, [
+      el("button", { type: "button", cls: "btn", id: "mud-add-door", text: A ? "+ نوع باب" : "+ Door type", on: { click: () => add("door") } }),
+      el("button", { type: "button", cls: "btn", id: "mud-add-window", text: A ? "+ نوع شباك" : "+ Window type", on: { click: () => add("window") } }),
+      el("button", { type: "button", cls: "btn", text: A ? "تحديث من المخطط" : "Refresh from plan", on: { click: () => mudRender(body) } }),
+      el("button", { type: "button", cls: "btn", id: "mud-spread", text: A ? "اخصم فتحات المخطط من حوائط المخطط" : "Deduct plan openings from the plan walls", on: { click: () => hasrSpreadOpenings(body) } }),
+    ]),
+    el("div", { cls: "mud-kpis", id: "mud-open-kpis", style: "margin-top:8px" }),
+    el("p", { cls: "help", text: A ? (hasIfc ? "فتحات IFC متخصومة من حوائط IFC بالفعل لو كانت قاصّة الحائط في الموديل (شوف التقرير فوق). الزرار ده بيوزّع مساحة الفتحات اللي علّمتها على المخطط بس، على صفوف حوائط المخطط حسب طولها، في خانة فتحات م²، وتقدر تعدّلها."
+      : "الزرار ده بيوزّع مساحة الفتحات اللي علّمتها على المخطط على صفوف حوائط المخطط حسب طولها، في خانة فتحات م²، وتقدر تعدّلها.")
+      : (hasIfc ? "IFC openings are already deducted from the IFC walls when they cut the wall in the model (see the report above). The button only spreads the openings you marked on the plan over the plan wall rows by length, into their Openings m² column, which you can still edit."
+        : "The button spreads the openings you marked on the plan over the plan wall rows by length, into their Openings m² column, which you can still edit.") }),
+  ];
+  return mudSection(A ? "5. الأبواب والشبابيك" : "5. Doors and windows", kids);
+}
+function hasrOpenRecalc() {
+  const box = document.getElementById("mud-open-kpis"); if (!box) return;
+  const t = hasrOpenTotals(), A = HASR_AR;
+  clear(box);
+  const cell = (l, v) => el("div", { cls: "mud-kpi" }, [el("div", { cls: "mud-kv", text: v }), el("div", { cls: "mud-kl", text: l })]);
+  box.append(cell(A ? "أبواب | Doors" : "Doors", mudFmt(t.doors)), cell(A ? "مساحة الأبواب م²" : "Door area m²", mudFmt(t.doorArea, 2)), cell(A ? "شبابيك | Windows" : "Windows", mudFmt(t.windows)),
+    cell(A ? "مساحة الشبابيك م²" : "Window area m²", mudFmt(t.windowArea, 2)), cell(A ? "إجمالي الفتحات م²" : "All openings m²", mudFmt(t.doorArea + t.windowArea, 2)));
+  for (const [id, fn] of mudRowResults) { const e = document.getElementById(id); if (e) e.textContent = fn(); }
+}
+function hasrSpreadOpenings(body) {
+  const A = HASR_AR, t = hasrOpenTotals();
+  const rows = mud.walls.filter((w) => w.on && !String(w.key || "").startsWith("ifc:") && w.len > 0);
+  const tot = rows.reduce((a, w) => a + w.len, 0);
+  if (!t.planArea) { toast(A ? "مفيش فتحات معلّمة على المخطط." : "No openings are marked on the plan."); return; }
+  if (!rows.length) { toast(A ? "مفيش صفوف حوائط من المخطط." : "There are no plan wall rows."); return; }
+  for (const w of rows) w.open = Math.round(t.planArea * w.len / tot * 100) / 100;
+  mudSave(); mudRender(body);
+  toast(A ? "اتوزعت " + mudFmt(t.planArea, 2) + " م² على " + rows.length + " صف حوائط." : "Spread " + mudFmt(t.planArea, 2) + " m² over " + rows.length + " wall row(s).");
+}
+
+// ================= floors summary inside the Hasr dialog =================
+function hasrFloorsSection() {
+  const A = HASR_AR;
+  try { tileRefreshRooms(); } catch (e) {}
+  const lv = new Map();
+  for (const r of tile.rooms) {
+    if (!r.on) continue;
+    const k = r.level || (String(r.key || "").startsWith("ifc:") ? "" : (A ? "من المخطط / يدوي" : "Plan / manual"));
+    const g = lv.get(k) || { name: k || (A ? "بدون دور" : "no level"), n: 0, area: 0 }; g.n++; g.area += tileRoom(tile, r).net; lv.set(k, g);
+  }
+  const rows = Array.from(lv.values()).map((g) => el("tr", null, [el("td", { text: g.name }), el("td", { text: String(g.n), cls: "mud-out" }), el("td", { text: mudFmt(g.area, 2), cls: "mud-out" })]));
+  const total = Array.from(lv.values()).reduce((a, g) => a + g.area, 0);
+  return mudSection(A ? "6. الأرضيات" : "6. Floors", [
+    el("p", { cls: "help", text: A ? "مساحة الأرضيات من غرف IFC أو من قياس مساحة على المخطط (أداة Area)، وبتروح لحاسبة البلاط تحت بنفس الأرقام. افتح الحاسبة علشان النمط والهالك والأسعار."
+      : "Floor areas come from the IFC rooms or from an area you draw on the plan (the Area tool), and go to the tile calculator with the same numbers. Open the calculator for pattern, waste and prices." }),
+    rows.length ? mudTable([A ? "الدور / المصدر | Level or source" : "Level or source", A ? "عدد الغرف | Rooms" : "Rooms", A ? "المساحة م² | Area m²" : "Area m²"], rows.concat([el("tr", null, [el("td", { text: A ? "الإجمالي" : "Total", style: "font-weight:700" }), el("td"), el("td", { text: mudFmt(total, 2), cls: "mud-out", style: "font-weight:700" })])]))
+      : el("p", { cls: "help", text: A ? "مفيش أرضيات لسه: ارفع IFC فيه غرف أو بلاطات، أو علّم مساحة على المخطط بأداة Area." : "No floors yet: upload an IFC with rooms or slabs, or draw an area on the plan with the Area tool." }),
+    el("div", { cls: "mud-actions" }, [el("button", { type: "button", cls: "btn", id: "mud-open-tile", text: A ? "افتح حاسبة البلاط والأرضيات" : "Open the tile and flooring calculator", on: { click: () => { closeDialog(); openTileStudio(); } } })]),
+  ]);
+}
+
+// ================= tile dialog: IFC panel =================
+function hasrTileIfcPanel(body) {
+  const A = HASR_AR;
+  const input = el("input", { type: "file", id: "tile-ifc-file", style: "display:none" });
+  const statusEl = el("div", { cls: "mud-ifc-status", id: "tile-ifc-status" });
+  input.addEventListener("change", () => { const f = input.files && input.files[0]; input.value = ""; if (f) hasrIfcImport(f, statusEl, () => { tileRender(body); hasrHomeRefresh(); }); });
+  const up = el("button", { type: "button", cls: "btn", id: "tile-ifc-btn", text: A ? "رفع ملف IFC للأرضيات" : "Upload IFC for floors", on: { click: () => input.click() } });
+  const kids = [el("div", { cls: "mud-actions" }, [up, input]), statusEl];
+  const info = mud.ifc;
+  if (info && info.ext) {
+    kids.push(el("div", { cls: "mud-ifc-head" }, [el("b", { text: (A ? "ملف IFC: " : "IFC file: ") + info.file })]));
+    const ul = el("ul", { cls: "mud-ifc-list", id: "tile-ifc-report" });
+    for (const it of hasrIfcTextExtras({ floor: info.ext.floor, open: null }).filter((x, i) => i > 0)) ul.append(el("li", { cls: it.ok === true ? "ok" : it.ok === false ? "warn" : "nt", text: it.text }));
+    kids.push(ul);
+  } else kids.push(el("p", { cls: "help", text: A ? "ارفع IFC وهتتقري الغرف أو بلاطات الأرضية وتظهر في جدول الغرف تحت. برضه تقدر تقيس مساحة بأداة Area على المخطط."
+    : "Upload an IFC and its rooms or floor slabs appear in the rooms table below. You can also draw an area with the Area tool on a plan." }));
+  return el("div", { cls: "mud-ifc", id: "tile-ifc" }, kids);
+}
+
+// ================= entry screen, mode switch and the IFC home =================
+let hasrMode = "";
+function hasrModeApply(mode) {
+  hasrMode = mode;
+  try { sessionStorage.setItem("hasr-mode", mode); } catch (e) {}
+  const h = document.documentElement;
+  h.classList.toggle("hasr-mode-ifc", mode === "ifc"); h.classList.toggle("hasr-mode-pdf", mode === "pdf");
+  const pill = document.getElementById("btn-hasr-mode");
+  if (pill) {
+    const lbl = document.createElement("span"); lbl.className = "hasr-mode-lbl";
+    lbl.textContent = (mode === "ifc" ? (HASR_AR ? "مسار IFC" : "IFC path") : (HASR_AR ? "مسار PDF" : "PDF path")) + "  ";
+    const ico = document.createElement("span"); ico.className = "hasr-mode-ico"; ico.textContent = "\u21C4";
+    pill.textContent = ""; pill.append(lbl, ico); pill.dataset.mode = mode;
+  }
+  hasrHomeRefresh();
+}
+function hasrHomeRefresh() {
+  const home = document.getElementById("hasr-ifc-home"); if (!home) return;
+  const A = HASR_AR; clear(home);
+  const info = mud.ifc, ext = info && info.ext;
+  const step = (n, t, on, done) => el("div", { cls: "hh-step" + (on ? " on" : "") + (done ? " done" : "") }, [el("span", { cls: "hh-n", text: done ? "\u2713" : String(n) }), el("span", { text: t })]);
+  home.append(el("div", { cls: "hh-wrap" }, [
+    el("h2", { text: A ? "حصر من ملف IFC" : "Take off from an IFC" }),
+    el("div", { cls: "hh-steps" }, [step(1, A ? "ارفع ملف IFC" : "Upload the IFC", !info, !!info), step(2, A ? "راجع الحوائط والأبواب والأرضيات" : "Review walls, doors and floors", !!info, false), step(3, A ? "صدّر إكسل" : "Export to Excel", false, false)]),
+  ]));
+  const wrap = home.firstChild;
+  const statusEl = el("div", { cls: "mud-ifc-status", id: "home-ifc-status" });
+  const input = el("input", { type: "file", id: "home-ifc-file", style: "display:none" });
+  input.addEventListener("change", () => { const f = input.files && input.files[0]; input.value = ""; if (f) hasrIfcImport(f, statusEl, hasrHomeRefresh); });
+  const drop = el("div", { cls: "hh-drop", id: "home-ifc-drop", tabindex: "0", role: "button" }, [
+    el("div", { cls: "hh-drop-t", text: info ? (A ? "ارفع ملف IFC تاني" : "Upload another IFC") : (A ? "اضغط هنا لرفع ملف IFC" : "Click to choose an IFC file") }),
+    el("div", { cls: "hh-drop-s", text: A ? "ملف .ifc مصدّر من ريفيت. بيتقرا في جهازك ومبيتبعتش لأي مكان." : "An .ifc exported from Revit. It is read on your device and sent nowhere." })]);
+  drop.addEventListener("click", () => input.click());
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); });
+  drop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) hasrIfcImport(f, statusEl, hasrHomeRefresh); });
+  wrap.append(drop, input, statusEl);
+  if (info) {
+    const t = mudTotals(mud), ot = hasrOpenTotals();
+    const fl = tile.rooms.filter((r) => r.on && String(r.key || "").startsWith("ifc:"));
+    const floorArea = fl.reduce((a, r) => a + tileRoom(tile, r).net, 0);
+    const card = (title, big, sub, btnText, fn, id) => el("div", { cls: "hh-card" }, [el("div", { cls: "hh-card-t", text: title }), el("div", { cls: "hh-card-v", text: big }), el("div", { cls: "hh-card-s", text: sub }), el("button", { type: "button", cls: "btn primary", id, text: btnText, on: { click: fn } })]);
+    const wl = mud.walls.filter((w) => w.on && String(w.key || "").startsWith("ifc:"));
+    wrap.append(el("div", { cls: "hh-cards" }, [
+      card(A ? "الحوائط" : "Walls", mudFmt(t.bricks) + (A ? " طوب" : " bricks"), (info.rep ? info.rep.walls : 0) + (A ? " حائط - " : " walls - ") + mudFmt(t.cementKg) + (A ? " كجم أسمنت" : " kg cement"), A ? "افتح الجداول" : "Open the tables", openMudStudio, "home-open-mud"),
+      card(A ? "الأبواب والشبابيك" : "Doors and windows", (ot.doors + ot.windows) + "", ot.doors + (A ? " باب " : " doors ") + mudFmt(ot.doorArea, 2) + " m² - " + ot.windows + (A ? " شباك " : " windows ") + mudFmt(ot.windowArea, 2) + " m²", A ? "افتح الجداول" : "Open the tables", openMudStudio, "home-open-open"),
+      card(A ? "الأرضيات" : "Floors", mudFmt(floorArea, 1) + " m\u00B2", fl.length + (A ? " صف أرضية" : " floor row(s)") + (ext && ext.floor ? (" - " + (ext.floor.basis === "rooms" ? (A ? "من الغرف" : "from rooms") : (A ? "من البلاطات" : "from slabs"))) : ""), A ? "افتح حاسبة البلاط" : "Open the tile calculator", openTileStudio, "home-open-tile"),
+    ]));
+    wrap.append(el("div", { cls: "mud-ifc", style: "margin-top:14px" }, [el("ul", { cls: "mud-ifc-list", id: "home-ifc-report" }, (info.rep ? hasrIfcText(info.rep, info.file) : []).concat(ext ? hasrIfcTextExtras(ext) : []).map((it) => el("li", { cls: it.ok === true ? "ok" : it.ok === false ? "warn" : "nt", text: it.text })))]));
+  }
+  wrap.append(el("div", { cls: "hh-foot" }, [el("button", { type: "button", cls: "btn ghost", id: "home-switch", text: A ? "غيّر إلى مسار PDF" : "Switch to the PDF path", on: { click: () => hasrModeApply("pdf") } })]));
+}
+function hasrEntryShow() {
+  const A = HASR_AR;
+  let ov = document.getElementById("hasr-entry"); if (ov) ov.remove();
+  const pick = (m) => { ov.remove(); hasrModeApply(m); if (m === "pdf") { const v = $("viewer"); if (v) try { v.focus(); } catch (e) {} } };
+  const card = (mode, ico, title, sub, steps, btn) => {
+    const c = el("button", { type: "button", cls: "he-card" + (hasrMode === mode ? " cur" : ""), id: "entry-" + mode, on: { click: () => pick(mode) } }, [
+      (() => { const d = el("div", { cls: "he-ico" }); d.innerHTML = ico; return d; })(), el("div", { cls: "he-t", text: title }), el("div", { cls: "he-s", text: sub }),
+      el("ol", { cls: "he-steps" }, steps.map((s) => el("li", { text: s }))), el("span", { cls: "he-go", text: btn })]);
+    return c;
+  };
+  const icoIfc = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M24 4 6 13v22l18 9 18-9V13z"/><path d="M6 13l18 9 18-9M24 22v22"/></svg>';
+  const icoPdf = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M11 4h18l9 9v31H11z"/><path d="M29 4v9h9M17 26h14M17 32h14M17 38h8"/></svg>';
+  ov = el("div", { id: "hasr-entry", role: "dialog", "aria-modal": "true", "aria-label": A ? "اختار مسار الحصر" : "Choose how to take off" }, [
+    el("div", { cls: "he-box" }, [
+      el("h1", { text: A ? "حصر" : "Hasr" }),
+      el("p", { cls: "he-sub", text: A ? "تحب تحصر من إيه؟" : "What do you want to take off from?" }),
+      el("div", { cls: "he-cards" }, [
+        card("ifc", icoIfc, A ? "ارفع ملف IFC" : "Upload an IFC", A ? "موديل ريفيت. الأداة بتقرا الحوائط والأبواب والشبابيك والأرضيات بنفسها." : "A Revit model. The tool reads the walls, doors, windows and floors itself.",
+          A ? ["ارفع ملف .ifc", "راجع الجداول", "صدّر إكسل أو احسب البلاط"] : ["Upload the .ifc", "Review the tables", "Export to Excel or price the tiles"], A ? "ابدأ بملف IFC" : "Start with an IFC"),
+        card("pdf", icoPdf, A ? "ارفع ملف PDF" : "Upload a PDF", A ? "مخطط مرسوم. انت بتقيس وبتعلّم الحوائط والأبواب والشبابيك والمساحات على المخطط." : "A drawn plan. You measure and mark walls, doors, windows and areas on the sheet.",
+          A ? ["افتح الـPDF وعاير السكيل", "قِس وعلّم على المخطط", "افتح حصر الطوب أو البلاط"] : ["Open the PDF and set the scale", "Measure and mark on the plan", "Open the brick or tile takeoff"], A ? "ابدأ بملف PDF" : "Start with a PDF"),
+      ]),
+      hasrMode ? el("button", { type: "button", cls: "he-stay", id: "entry-stay", text: A ? "ارجع لـ" + (hasrMode === "ifc" ? "مسار IFC" : "مسار PDF") : "Stay on the " + (hasrMode === "ifc" ? "IFC" : "PDF") + " path", on: { click: () => ov.remove() } }) : null,
+    ]),
+  ]);
+  document.body.append(ov);
+  setTimeout(() => { const f = ov.querySelector(".he-card"); if (f) f.focus(); }, 30);
+}
+(function hasrModeInstall() {
+  const A = HASR_AR;
+  const css = document.createElement("style");
+  css.textContent = "#hasr-entry{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:auto;padding:16px}" +
+    ".he-box{width:min(960px,100%);text-align:center}.he-box h1{margin:0 0 6px;font-size:26px;font-weight:800;color:var(--fg)}.he-sub{margin:0 0 20px;color:var(--muted);font-size:15px}" +
+    ".he-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.he-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 20px;border:2px solid var(--hair);border-radius:16px;background:var(--surface);color:var(--fg);cursor:pointer;font-family:inherit;box-shadow:var(--e-1)}" +
+    ".he-card:hover,.he-card:focus-visible{border-color:var(--accent);box-shadow:var(--e-2);outline:none}.he-card.cur{border-color:var(--accent)}.he-ico{width:64px;height:64px;color:var(--accent)}.he-ico svg{width:100%;height:100%}" +
+    ".he-t{font-size:22px;font-weight:800}.he-s{font-size:14px;color:var(--muted);line-height:1.7;max-width:34ch}.he-steps{margin:0;padding:0;list-style:none;counter-reset:s;text-align:start;font-size:13px;line-height:1.9;color:var(--fg)}" +
+    ".he-steps li{counter-increment:s;display:flex;gap:8px;align-items:center}.he-steps li:before{content:counter(s);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;flex:none}" +
+    ".he-go{margin-top:6px;background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:8px;padding:10px 18px;font-size:15px}.he-stay{margin-top:16px;background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px;font-family:inherit}" +
+    "@media (max-width:700px){.he-cards{grid-template-columns:1fr}.he-box h1{font-size:21px}.he-card{padding:16px}}" +
+    "#btn-hasr-mode{background:var(--tint-mark);color:var(--fg);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px;cursor:pointer;margin-inline:6px;white-space:nowrap}#btn-hasr-mode:hover{background:var(--accent);color:var(--accent-ink)}" +
+    "#hasr-ifc-home{display:none;grid-area:work;overflow:auto;background:var(--bg);color:var(--fg);padding:18px 16px}.hasr-mode-ifc #hasr-ifc-home{display:block}.hasr-mode-ifc #toolbar-wrap,.hasr-mode-ifc #work,.hasr-mode-ifc #tray,.hasr-mode-ifc #bottom,.hasr-mode-ifc #statusbar,.hasr-mode-ifc #sheetbar{display:none}" +
+    ".hh-wrap{max-width:900px;margin:0 auto}.hh-wrap h2{margin:0 0 10px;font-size:22px}.hh-steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.hh-step{display:flex;gap:8px;align-items:center;padding:6px 12px;border:1px solid var(--hair);border-radius:999px;background:var(--surface);font-size:13px;color:var(--muted)}" +
+    ".hh-step.on{border-color:var(--accent);color:var(--fg);font-weight:700}.hh-step.done{color:var(--good)}.hh-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700}.hh-step.done .hh-n{background:var(--good)}" +
+    ".hh-drop{border:2px dashed var(--accent);border-radius:14px;background:var(--surface);padding:26px 16px;text-align:center;cursor:pointer}.hh-drop:hover,.hh-drop:focus-visible{background:var(--tint-mark);outline:none}.hh-drop-t{font-size:18px;font-weight:700}.hh-drop-s{font-size:13px;color:var(--muted);margin-top:4px}" +
+    ".hh-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.hh-card{border:1px solid var(--hair);border-radius:12px;background:var(--surface);padding:14px;display:flex;flex-direction:column;gap:6px}.hh-card-t{font-weight:700;color:var(--accent)}.hh-card-v{font-size:26px;font-weight:800}.hh-card-s{font-size:12px;color:var(--muted);min-height:2.6em}" +
+    ".hh-foot{margin-top:18px}.mud-warn{color:var(--bad);font-weight:600}";
+  document.head.append(css);
+  const bar = $("menubar"), nm = $("doc-name"), appEl = $("app");
+  const pill = el("button", { type: "button", id: "btn-hasr-mode", title: A ? "غيّر بين مسار IFC ومسار PDF" : "Switch between the IFC and PDF paths", "aria-label": A ? "غيّر المسار" : "Switch path" });
+  pill.addEventListener("click", hasrEntryShow);
+  if (bar && nm) bar.insertBefore(pill, nm);
+  const home = el("div", { id: "hasr-ifc-home", dir: A ? "rtl" : "ltr" });
+  if (appEl) appEl.append(home);
+  const stored = (() => { try { return sessionStorage.getItem("hasr-mode") || ""; } catch (e) { return ""; } })();
+  const start = () => { setTimeout(hasrHomeRefresh, 700); if (stored === "ifc" || stored === "pdf") hasrModeApply(stored); else hasrEntryShow(); };
+  setTimeout(() => {
+    const gate = document.getElementById("hasr-gate");
+    if (!gate || gate.hidden) { start(); return; }
+    new MutationObserver((_m, ob) => { if (gate.hidden) { ob.disconnect(); start(); } }).observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+  }, 0);
+})();
+
 (function mudInstall() {
   const css = document.createElement("style");
   css.textContent = ".mud-body{font-size:13px}.mud-sec{margin:0 0 14px;padding:10px 12px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--fg)}.mud-sec h3{margin:0 0 8px;font-size:14px;color:var(--accent)}" +
@@ -50719,15 +51670,16 @@ function tilePlan() {
 }
 function tileRefreshRooms() {
   const plan = tilePlan();
-  const old = new Map(tile.rooms.filter((r) => r.key).map((r) => [r.key, r]));
+  const old = new Map(tile.rooms.filter((r) => r.key && !String(r.key).startsWith("ifc:")).map((r) => [r.key, r]));
   const manual = tile.rooms.filter((r) => !r.key);
+  const ifcRooms = tile.rooms.filter((r) => String(r.key || "").startsWith("ifc:"));
   const fresh = plan.areas.map((g) => {
     const o = old.get(g.key);
     const area = Math.round(g.area * 100) / 100;
     if (o) return Object.assign(o, { area, n: g.n });
     return { key: g.key, name: g.name, on: true, len: 0, wid: 0, area, ded: 0, n: g.n };
   });
-  tile.rooms = fresh.concat(manual);
+  tile.rooms = fresh.concat(ifcRooms, manual);
   return plan;
 }
 
@@ -50847,7 +51799,9 @@ function tileRender(body) {
   const grid = (items) => el("div", { cls: "mud-grid" }, items.map(row));
   const t = tile.tile, m = tile.materials, p = tile.price;
   body.append(mudSection("1. المشروع | Project", [grid([["اسم المشروع | Project name", tileTextInput(tile.project, (v) => { tile.project = v; }, 220)]])]));
-  const preset = select(TILE_PRESETS, "", { "aria-label": "Tile size preset", style: "width:100%" });
+  body.append(hasrTileIfcPanel(body));
+  const presetMatch = TILE_PRESETS.find((ps) => ps[0] && ps[0] !== "custom" && ps[0] === t.l + "x" + t.w);
+  const preset = select(TILE_PRESETS, presetMatch ? presetMatch[0] : (t.l > 0 && t.w > 0 ? "custom" : ""), { "aria-label": "Tile size preset", style: "width:100%" });
   preset.addEventListener("change", () => {
     if (preset.value && preset.value !== "custom") { const [a, b] = preset.value.split("x").map(Number); t.l = a; t.w = b; tileSave(); tileRender(body); }
   });
@@ -50882,7 +51836,7 @@ function tileRender(body) {
   const roomRows = tile.rooms.map((r, i) => {
     const on = el("input", { type: "checkbox", checked: r.on, "aria-label": "Include" });
     on.addEventListener("change", () => { r.on = on.checked; tileSave(); tileRecalc(); });
-    const del = r.key ? el("span", { cls: "mud-tag", text: r.n + (HASR_AR ? " قياس" : " meas") }) : el("button", { type: "button", cls: "btn ghost", text: HASR_AR ? "حذف" : "Delete", on: { click: () => { tile.rooms.splice(i, 1); tileRender(body); } } });
+    const del = r.key ? el("span", { cls: "mud-tag", text: String(r.key).startsWith("ifc:") ? "IFC" + (r.level ? " - " + r.level : "") : r.n + (HASR_AR ? " قياس" : " meas") }) : el("button", { type: "button", cls: "btn ghost", text: HASR_AR ? "حذف" : "Delete", on: { click: () => { tile.rooms.splice(i, 1); tileRender(body); } } });
     tileRowResults.push(["tile-r" + i, () => { const x = tileRoom(tile, r); return mudFmt(x.tiles) + (HASR_AR ? " بلاطة" : " tiles") + (x.boxes ? " | " + mudFmt(x.boxes) + (HASR_AR ? " علبة" : " boxes") : ""); }]);
     return el("tr", null, [el("td", null, [on]), el("td", null, [tileTextInput(r.name, (v) => { r.name = v; }, 110)]),
       el("td", null, [tileNumInput(r.len, (v) => { r.len = v; })]), el("td", null, [tileNumInput(r.wid, (v) => { r.wid = v; })]),
@@ -51076,6 +52030,21 @@ async function openTileStudio() {
   // Sign-up delivery: paste a free Web3Forms access key below (web3forms.com sends it
   // to the site owner's email). While it is empty, the gate still runs and remembers
   // the visitor on this device, but no sign-up is delivered anywhere.
+  (function hasrPhoneBar(){
+    var st = document.createElement("style");
+    st.textContent = "@media (max-width:600px){" +
+      "#btn-hasr-mode{width:26px;min-width:26px;height:30px;padding:0;margin-inline:1px;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
+      "#btn-hasr-mode .hasr-mode-lbl{display:none}" +
+      "#btn-hasr-mode .hasr-mode-ico{font-size:14px;font-weight:700;line-height:1}" +
+      "#btn-hasr-theme,#btn-hasr-lang,.langbtn{width:28px;min-width:28px;height:32px;min-height:32px;padding:0;font-size:11.5px;flex:none}" +
+      "#btn-menu{width:30px;min-width:30px}" +
+      "#doc-name{display:none}" +
+      "#btn-mud,body.mud-mobile #btn-tile{font-size:11px;padding:4px 6px;margin-inline:2px;min-height:30px;white-space:nowrap;letter-spacing:-.2px}" +
+    "}" +
+    "@media (max-width:380px){#btn-mud,body.mud-mobile #btn-tile{font-size:10.5px;padding:3px 5px}}"
+      ;
+    document.head.append(st);
+  })();
   var ACCESS_KEY = "e2856cd5-4ac5-4285-9034-d330643ab2f8";
   function saved() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; } }
   if (saved() && saved().email) return;
